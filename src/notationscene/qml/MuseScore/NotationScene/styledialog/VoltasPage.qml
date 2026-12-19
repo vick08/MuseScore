@@ -74,6 +74,7 @@ StyledFlickable {
 
                     FlatButton {
                         icon: IconCode.UNDO
+                        toolTipTitle: qsTrc("notation", "Reset to default")
                         enabled: !voltasPage.voltaPosAbove.isDefault
                         onClicked: voltasPage.voltaPosAbove.value = voltasPage.voltaPosAbove.defaultValue
                     }

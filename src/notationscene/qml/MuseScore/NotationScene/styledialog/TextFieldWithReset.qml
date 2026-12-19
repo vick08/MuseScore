@@ -38,6 +38,7 @@ StyleControlRowWithReset {
         width: 138
 
         currentText: root.styleItem ? root.styleItem.value : ""
+        navigation.accessible.name: root.label
 
         onTextEditingFinished: function(newTextValue) {
             if (root.styleItem) {

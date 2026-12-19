@@ -28,6 +28,7 @@ Rectangle {
     id: root
 
     property bool highlight: false
+    property AbstractNavigation navigationCtrl: null
 
     required property MouseArea mouseArea
 
@@ -41,7 +42,7 @@ Rectangle {
 
         anchors.fill: parent
 
-        visible: root.highlight
+        visible: root.highlight || Boolean(root.navigationCtrl && root.navigationCtrl.highlight)
 
         color: "transparent"
 

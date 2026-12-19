@@ -22,11 +22,14 @@
 import QtQuick
 import QtQuick.Layouts
 
+import Muse.Ui
 import Muse.UiComponents
 import MuseScore.Project
 
 StyledDialogView {
     id: root
+
+    title: statusLabel.text
 
     contentWidth: 314
     contentHeight: 52
@@ -36,17 +39,42 @@ StyledDialogView {
     frameless: true
     closeOnEscape: false
 
+    NavigationPanel {
+        id: navPanel
+        name: "UploadProgressPanel"
+        section: root.navigationSection
+        order: 1
+        accessible.name: statusLabel.text
+    }
+
+    onNavigationActivateRequested: {
+        statusNavCtrl.requestActive()
+    }
+
     ColumnLayout {
         anchors.fill: parent
 
         spacing: 8
 
         StyledTextLabel {
+            id: statusLabel
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter
 
             text: qsTrc("project", "Saving online…")
             font: ui.theme.largeBodyBoldFont
+
+            NavigationControl {
+                id: statusNavCtrl
+                name: "UploadProgressStatus"
+                panel: navPanel
+                order: 1
+                enabled: statusLabel.visible
+
+                accessible.role: MUAccessible.StaticText
+                accessible.visualItem: statusLabel
+                accessible.name: statusLabel.text
+            }
         }
     }
 }

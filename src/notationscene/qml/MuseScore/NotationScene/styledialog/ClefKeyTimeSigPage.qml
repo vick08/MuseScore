@@ -220,19 +220,21 @@ StyledFlickable {
                                 Layout.fillWidth: true
 
                                 model: [
-                                    { iconCode: IconCode.TIMESIG_STANDARD, value: 0 },
-                                    { iconCode: IconCode.TIMESIG_NARROW, value: 1 },
-                                    { iconCode: IconCode.TIMESIG_SANSSERIF, value: 2 },
+                                    { iconCode: IconCode.TIMESIG_STANDARD, accessibleName: qsTrc("notation/editstyle/timesignatures", "Standard"), value: 0 },
+                                    { iconCode: IconCode.TIMESIG_NARROW, accessibleName: qsTrc("notation/editstyle/timesignatures", "Narrow"), value: 1 },
+                                    { iconCode: IconCode.TIMESIG_SANSSERIF, accessibleName: qsTrc("notation/editstyle/timesignatures", "Sans-serif"), value: 2 },
                                 ]
 
                                 delegate: FlatRadioButton {
                                     required iconCode
+                                    required property string accessibleName
                                     required property int value
 
                                     width: 40
                                     iconFontSize: 16
 
                                     checked: root.numeralStyle.value === value
+                                    navigation.accessible.name: accessibleName
                                     onToggled: root.numeralStyle.value = value
                                 }
                             }
@@ -240,6 +242,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: !(root.numeralStyle.isDefault && (!root.timeSigAlignment || root.timeSigAlignment.isDefault)
                                            && root.timeSigScale.isDefault && root.scaleLock.isDefault
                                            && root.numDist.isDefault && root.yPos.isDefault)
@@ -263,21 +266,23 @@ StyledFlickable {
                                 Layout.preferredHeight: 28
 
                                 model: pageModel.timeSigPlacement.value === 1 ? [
-                                    { iconCode: IconCode.ALIGN_LEFT, text: "", value: false },
-                                    { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, text: "", value: true },
+                                    { iconCode: IconCode.ALIGN_LEFT, text: "", accessibleName: qsTrc("notation/editstyle/timesignatures", "Align left"), value: false },
+                                    { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, text: "", accessibleName: qsTrc("notation/editstyle/timesignatures", "Align center"), value: true },
                                 ] : [
-                                    { iconCode: IconCode.ALIGN_TOP, text: "", value: false },
-                                    { iconCode: IconCode.ALIGN_VERTICAL_CENTER, text: "", value: true },
+                                    { iconCode: IconCode.ALIGN_TOP, text: "", accessibleName: qsTrc("notation/editstyle/timesignatures", "Align top"), value: false },
+                                    { iconCode: IconCode.ALIGN_VERTICAL_CENTER, text: "", accessibleName: qsTrc("notation/editstyle/timesignatures", "Align center"), value: true },
                                 ]
 
                                 delegate: FlatRadioButton {
                                     required iconCode
+                                    required property string accessibleName
                                     required property bool value
 
                                     width: 28
                                     iconFontSize: 16
 
                                     checked: root.timeSigAlignment ? root.timeSigAlignment.value === value : false
+                                    navigation.accessible.name: accessibleName
                                     onToggled: {
                                         if (root.timeSigAlignment) {
                                             root.timeSigAlignment.value = value
@@ -340,6 +345,9 @@ StyledFlickable {
                                     Layout.preferredHeight: 20
 
                                     icon: root.scaleLock.value === true ? IconCode.LOCK_CLOSED : IconCode.LOCK_OPEN
+                                    toolTipTitle: qsTrc("notation/editstyle/timesignatures", "Lock aspect ratio")
+                                    navigation.accessible.role: MUAccessible.CheckBox
+                                    navigation.accessible.checked: root.scaleLock.value === true
 
                                     accentButton: root.scaleLock.value === true
                                     onClicked: function () {

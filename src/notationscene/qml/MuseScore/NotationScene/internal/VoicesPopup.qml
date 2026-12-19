@@ -25,6 +25,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 
+import Muse.Ui
 import Muse.UiComponents
 
 StyledPopupView {
@@ -36,12 +37,22 @@ StyledPopupView {
     contentHeight: contentColumn.childrenRect.height
     contentWidth: contentColumn.childrenRect.width
 
+    NavigationPanel {
+        id: navPanel
+        name: "VoicesPopup"
+        section: root.navigationSection
+        direction: NavigationPanel.Vertical
+        order: 1
+        accessible.name: titleLabel.text
+    }
+
     Column {
         id: contentColumn
 
         spacing: 18
 
         StyledTextLabel {
+            id: titleLabel
             text: qsTrc("notation", "Voices visible on this staff")
         }
 
@@ -59,6 +70,9 @@ StyledPopupView {
                 
                 checked: modelData
                 text: qsTrc("notation", "Voice %1").arg(index + 1)
+
+                navigation.panel: navPanel
+                navigation.row: index
 
                 onClicked: {
                     checked = !checked

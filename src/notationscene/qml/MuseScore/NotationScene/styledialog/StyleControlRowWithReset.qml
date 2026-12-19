@@ -70,6 +70,8 @@ RowLayout {
         id: resetButton
         visible: root.hasReset
         icon: IconCode.UNDO
+        toolTipTitle: qsTrc("notation", "Reset to default")
+        navigation.accessible.name: Boolean(root.label) ? qsTrc("notation", "Reset %1").arg(root.label) : toolTipTitle
         enabled: root.resetEnabled ? root.resetEnabled : !root.styleItem.isDefault
         onClicked: root.resetOnClicked ? root.resetOnClicked : root.styleItem.value = root.styleItem.defaultValue
     }

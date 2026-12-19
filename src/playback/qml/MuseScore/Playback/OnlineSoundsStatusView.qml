@@ -54,6 +54,27 @@ Loader {
 
         readonly property bool mouseAreaEnabled: statusModel.manualProcessingAllowed
                                                  || statusModel.status === OnlineSoundsStatusModel.Error
+        readonly property string statusText: {
+            switch (statusModel.status) {
+            case OnlineSoundsStatusModel.Processing:
+                return qsTrc("playback", "Processing online sounds")
+            case OnlineSoundsStatusModel.Error:
+                return qsTrc("playback", "Online sounds")
+            case OnlineSoundsStatusModel.Success: {
+                if (statusModel.manualProcessingAllowed) {
+                    return qsTrc("playback", "Process online sounds")
+                }
+
+                return qsTrc("playback", "Online sounds processed")
+            }
+            }
+
+            return qsTrc("playback", "Online sounds")
+        }
+
+        isClickOnKeyNavTriggered: statusModel.manualProcessingAllowed
+        navigation.accessible.role: statusModel.manualProcessingAllowed ? MUAccessible.Button : MUAccessible.StaticText
+        navigation.accessible.name: Boolean(statusModel.errorTitle) ? view.statusText + ", " + statusModel.errorTitle : view.statusText
 
         mouseArea.enabled: view.mouseAreaEnabled
         mouseArea.hoverEnabled: view.mouseAreaEnabled
@@ -103,23 +124,7 @@ Loader {
 
                 horizontalAlignment: Text.AlignLeft
 
-                text: {
-                    switch (statusModel.status) {
-                    case OnlineSoundsStatusModel.Processing:
-                        return qsTrc("playback", "Processing online sounds")
-                    case OnlineSoundsStatusModel.Error:
-                        return qsTrc("playback", "Online sounds")
-                    case OnlineSoundsStatusModel.Success: {
-                        if (statusModel.manualProcessingAllowed) {
-                            return qsTrc("playback", "Process online sounds")
-                        }
-
-                        return qsTrc("playback", "Online sounds processed")
-                    }
-                    }
-
-                    return qsTrc("playback", "Online sounds")
-                }
+                text: view.statusText
             }
         }
 

@@ -29,6 +29,8 @@ import MuseScore.NotationScene
 StyledDialogView {
     id: root
 
+    title: qsTrc("notation", "Edit grid")
+
     contentWidth: 284
     contentHeight: 146
     margins: 16
@@ -39,6 +41,19 @@ StyledDialogView {
 
     Component.onCompleted: {
         model.load()
+    }
+
+    NavigationPanel {
+        id: navPanel
+        name: "EditGridSizePanel"
+        section: root.navigationSection
+        direction: NavigationPanel.Vertical
+        order: 1
+        accessible.name: root.title
+    }
+
+    onNavigationActivateRequested: {
+        horizontalGridSizeControl.navigation.requestActive()
     }
 
     ColumnLayout {
@@ -60,6 +75,7 @@ StyledDialogView {
                 height: horizontalGridSizeControl.height
 
                 StyledTextLabel {
+                    id: horizontalGridLabel
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -81,6 +97,10 @@ StyledDialogView {
 
                         width: 100
 
+                        navigation.panel: navPanel
+                        navigation.row: 0
+                        navigation.accessible.name: horizontalGridLabel.text + " 1 /"
+
                         currentValue: model.horizontalGridSizeSpatium
                         step: 1
                         decimals: 0
@@ -101,6 +121,7 @@ StyledDialogView {
                 height: verticalGridSizeControl.height
 
                 StyledTextLabel {
+                    id: verticalGridLabel
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -121,6 +142,10 @@ StyledDialogView {
                         id: verticalGridSizeControl
 
                         width: 100
+
+                        navigation.panel: navPanel
+                        navigation.row: 1
+                        navigation.accessible.name: verticalGridLabel.text + " 1 /"
 
                         currentValue: model.verticalGridSizeSpatium
                         step: 1
@@ -143,6 +168,9 @@ StyledDialogView {
             Layout.alignment: Qt.AlignRight | Qt.AlignBottom
 
             buttons: [ ButtonBoxModel.Cancel, ButtonBoxModel.Ok ]
+
+            navigationPanel.section: root.navigationSection
+            navigationPanel.order: 2
 
             onStandardButtonClicked: function(buttonId) {
                 if (buttonId === ButtonBoxModel.Cancel) {

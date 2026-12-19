@@ -31,6 +31,7 @@ RowLayout {
     spacing: 6
 
     required property StyleItem styleItem
+    property string accessibleNamePrefix: ""
 
     IncrementalPropertyControl {
         Layout.preferredWidth: 100
@@ -40,6 +41,8 @@ RowLayout {
         minValue: -100
         maxValue: 100
         step: 0.1
+
+        navigation.accessible.name: (root.accessibleNamePrefix ? root.accessibleNamePrefix + " " : "") + qsTrc("notation", "Horizontal")
 
         currentValue: root.styleItem.value.x
         onValueEdited: function(newValue) {
@@ -56,6 +59,8 @@ RowLayout {
         maxValue: 100
         step: 0.1
 
+        navigation.accessible.name: (root.accessibleNamePrefix ? root.accessibleNamePrefix + " " : "") + qsTrc("notation", "Vertical")
+
         currentValue: root.styleItem.value.y
         onValueEdited: function(newValue) {
             root.styleItem.value.y = newValue
@@ -64,6 +69,7 @@ RowLayout {
 
     FlatButton {
         icon: IconCode.UNDO
+        toolTipTitle: qsTrc("notation", "Reset to default")
         enabled: !root.styleItem.isDefault
         onClicked: root.styleItem.value = root.styleItem.defaultValue
     }

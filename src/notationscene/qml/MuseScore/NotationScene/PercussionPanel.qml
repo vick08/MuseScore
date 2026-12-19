@@ -208,6 +208,7 @@ Item {
                             visible: padGrid.numRows > 1
 
                             icon: IconCode.DELETE_TANK
+                            toolTipTitle: qsTrc("notation/percussion", "Delete row %1").arg(deleteButtonArea.index + 1)
                             backgroundRadius: deleteButton.width / 2
 
                             navigation {

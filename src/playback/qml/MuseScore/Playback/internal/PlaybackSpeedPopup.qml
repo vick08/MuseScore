@@ -67,6 +67,7 @@ StyledPopupView {
                 decimals: 0
 
                 navigation.panel: navPanel
+                navigation.order: 0
                 navigation.accessible.name: qsTrc("playback", "Speed")
 
                 onValueEdited: function(newValue) {
@@ -84,6 +85,10 @@ StyledPopupView {
                 stepSize: 0.05
 
                 fillBackground: false
+
+                navigation.panel: navPanel
+                navigation.order: 1
+                navigation.accessible.name: qsTrc("playback", "Speed")
 
                 onMoved: {
                     root.playbackModel.tempoMultiplier = value

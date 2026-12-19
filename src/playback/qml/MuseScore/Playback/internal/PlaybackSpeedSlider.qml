@@ -82,6 +82,7 @@ RowLayout {
 
         navigation.panel: root.navigationPanel
         navigation.order: speedControl.navigation.order + 1
+        navigation.accessible.name: qsTrc("playback", "Speed")
 
         onMoved: {
             root.playbackModel.tempoMultiplier = value

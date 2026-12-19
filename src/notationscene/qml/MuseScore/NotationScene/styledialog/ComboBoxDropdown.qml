@@ -34,6 +34,7 @@ ComboBox {
         id: comboDropdown
 
         required property StyleItem styleItem
+        property alias navigation: navCtrl
 
         signal handleItem(var value)
 
@@ -47,6 +48,24 @@ ComboBox {
 
         opacity: enabled ? 1.0 : ui.theme.itemOpacityDisabled
 
+        NavigationControl {
+            id: navCtrl
+            name: comboDropdown.objectName !== "" ? comboDropdown.objectName : "ComboBoxDropdown"
+            enabled: comboDropdown.enabled && comboDropdown.visible
+
+            accessible.role: MUAccessible.ComboBox
+            accessible.name: comboDropdown.displayText
+            accessible.visualItem: comboDropdown
+
+            onActiveChanged: {
+                if (navCtrl.active) {
+                    comboDropdown.forceActiveFocus()
+                }
+            }
+
+            onTriggered: comboDropdown.popup.visible ? comboDropdown.popup.close() : comboDropdown.popup.open()
+        }
+
         background: Rectangle {
             id: backgroundItem
             implicitWidth: 120
@@ -57,6 +76,8 @@ ComboBox {
             color: ui.theme.buttonColor
             radius: 3
             opacity: ui.theme.buttonOpacityNormal
+
+            NavigationFocusBorder { navigationCtrl: navCtrl }
 
             states: [
                 State {

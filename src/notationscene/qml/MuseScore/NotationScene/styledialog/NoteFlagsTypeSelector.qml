@@ -55,6 +55,7 @@ Rectangle {
             height: 70
 
             checked: modelData.value === notesPageModel.useStraightNoteFlags.value
+            navigation.accessible.name: modelData.text
 
             Column {
                 anchors.centerIn: parent
