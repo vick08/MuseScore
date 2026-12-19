@@ -56,8 +56,8 @@ public:
 
     const NoteInputState& state() const override;
 
-    void startNoteInput(NoteInputMethod method = NoteInputMethod::BY_NOTE_NAME, bool focusNotation = true) override;
-    void endNoteInput(bool resetState = false) override;
+    void startNoteInput(NoteInputMethod method = NoteInputMethod::BY_NOTE_NAME, bool focusNotation = true, bool announce = true) override;
+    void endNoteInput(bool resetState = false, bool announce = true) override;
 
     muse::async::Channel</*focusNotation*/ bool> noteInputStarted() const override;
     muse::async::Notification noteInputEnded() const override;

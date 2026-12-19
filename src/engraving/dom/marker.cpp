@@ -224,6 +224,15 @@ String Marker::accessibleInfo() const
     return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), markerTypeUserName());
 }
 
+String Marker::screenReaderInfo() const
+{
+    if (m_markerType == MarkerType::USER && !plainText().simplified().isEmpty()) {
+        return TextBase::screenReaderInfo();
+    }
+
+    return accessibleInfo();
+}
+
 std::vector<LineF> Marker::dragAnchorLines() const
 {
     Measure* m = measure();

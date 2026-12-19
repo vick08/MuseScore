@@ -256,7 +256,7 @@ int AccessibleItem::accessibleSelectionCount() const
         return 0;
     }
 
-    return static_cast<int>(textCursor->selectedText().size());
+    return textCursor->hasSelection() ? 1 : 0;
 }
 
 int AccessibleItem::accessibleCursorPosition() const
@@ -271,28 +271,25 @@ int AccessibleItem::accessibleCursorPosition() const
 
 QString AccessibleItem::accessibleText(int startOffset, int endOffset) const
 {
-    if (!m_element || !m_element->isTextBase()) {
+    if (!m_element || !m_element->isTextBase() || startOffset < 0 || endOffset <= startOffset) {
         return QString();
     }
 
-    TextCursor* textCursor = new TextCursor(toTextBase(m_element));
-    auto startCoord = textCursor->positionToLocalCoord(startOffset);
+    TextCursor textCursor(toTextBase(m_element));
+    auto startCoord = textCursor.positionToLocalCoord(startOffset);
     if (startCoord.first == muse::nidx || startCoord.second == muse::nidx) {
         return QString();
     }
 
-    textCursor->setRow(startCoord.first);
-    textCursor->setColumn(startCoord.second);
-    textCursor->movePosition(TextCursor::MoveOperation::Right, TextCursor::MoveMode::KeepAnchor,
-                             endOffset - startOffset);
+    textCursor.setRow(startCoord.first);
+    textCursor.setColumn(startCoord.second);
+    textCursor.movePosition(TextCursor::MoveOperation::Right, TextCursor::MoveMode::KeepAnchor,
+                            endOffset - startOffset);
 
-    textCursor->setSelectLine(startCoord.first);
-    textCursor->setSelectColumn(startCoord.second);
+    textCursor.setSelectLine(startCoord.first);
+    textCursor.setSelectColumn(startCoord.second);
 
-    QString text = textCursor->selectedText();
-    delete textCursor;
-
-    return text;
+    return textCursor.selectedText();
 }
 
 QString AccessibleItem::accessibleTextBeforeOffset(int, TextBoundaryType, int* startOffset, int* endOffset) const
@@ -315,54 +312,64 @@ QString AccessibleItem::accessibleTextAfterOffset(int, TextBoundaryType, int* st
 
 QString AccessibleItem::accessibleTextAtOffset(int offset, TextBoundaryType boundaryType, int* startOffset, int* endOffset) const
 {
-    if (!m_element || !m_element->isTextBase()) {
+    if (startOffset) {
+        *startOffset = -1;
+    }
+    if (endOffset) {
+        *endOffset = -1;
+    }
+
+    if (!m_element || !m_element->isTextBase() || offset < 0) {
         return QString();
     }
 
-    QString result;
-
-    TextCursor* textCursor = new TextCursor(toTextBase(m_element));
-    auto startCoord = textCursor->positionToLocalCoord(offset);
+    TextCursor textCursor(toTextBase(m_element));
+    auto startCoord = textCursor.positionToLocalCoord(offset);
     if (startCoord.first == muse::nidx || startCoord.second == muse::nidx) {
         return QString();
     }
 
-    textCursor->setRow(startCoord.first);
-    textCursor->setColumn(startCoord.second);
+    textCursor.setRow(startCoord.first);
+    textCursor.setColumn(startCoord.second);
+    textCursor.clearSelection();
+
+    int start = -1;
+    int end = -1;
 
     switch (boundaryType) {
     case CharBoundary: {
-        *startOffset = textCursor->currentPosition();
-        textCursor->movePosition(TextCursor::MoveOperation::Right, TextCursor::MoveMode::KeepAnchor);
-        *endOffset = textCursor->currentPosition();
+        start = textCursor.currentPosition();
+        textCursor.movePosition(TextCursor::MoveOperation::Right, TextCursor::MoveMode::KeepAnchor);
+        end = textCursor.currentPosition();
         break;
     }
     case WordBoundary: {
-        textCursor->movePosition(TextCursor::MoveOperation::WordLeft, TextCursor::MoveMode::MoveAnchor);
-        *startOffset = textCursor->currentPosition();
-        textCursor->movePosition(TextCursor::MoveOperation::NextWord, TextCursor::MoveMode::KeepAnchor);
-        *endOffset = textCursor->currentPosition();
+        textCursor.movePosition(TextCursor::MoveOperation::WordLeft, TextCursor::MoveMode::MoveAnchor);
+        start = textCursor.currentPosition();
+        textCursor.movePosition(TextCursor::MoveOperation::NextWord, TextCursor::MoveMode::KeepAnchor);
+        end = textCursor.currentPosition();
         break;
     }
     case LineBoundary: {
-        textCursor->movePosition(TextCursor::MoveOperation::StartOfLine, TextCursor::MoveMode::MoveAnchor);
-        *startOffset = textCursor->currentPosition();
-        textCursor->movePosition(TextCursor::MoveOperation::EndOfLine, TextCursor::MoveMode::KeepAnchor);
-        *endOffset = textCursor->currentPosition();
+        textCursor.movePosition(TextCursor::MoveOperation::StartOfLine, TextCursor::MoveMode::MoveAnchor);
+        start = textCursor.currentPosition();
+        textCursor.movePosition(TextCursor::MoveOperation::EndOfLine, TextCursor::MoveMode::KeepAnchor);
+        end = textCursor.currentPosition();
         break;
     }
     default:
         NOT_IMPLEMENTED;
-        break;
+        return QString();
     }
 
-    textCursor->setSelectLine(startCoord.first);
-    textCursor->setSelectColumn(startCoord.second);
+    if (startOffset) {
+        *startOffset = start;
+    }
+    if (endOffset) {
+        *endOffset = end;
+    }
 
-    result = textCursor->selectedText();
-
-    delete textCursor;
-    return result;
+    return textCursor.selectedText();
 }
 
 int AccessibleItem::accessibleCharacterCount() const

@@ -35,7 +35,7 @@ public:
     AccessibleRoot(RootItem* e, Role role);
     ~AccessibleRoot() override;
 
-    void setFocusedElement(AccessibleItemPtr e, bool voiceStaffInfoChange = true);
+    void setFocusedElement(AccessibleItemPtr e, bool voiceStaffInfoChange = true, AccessibleItemWeakPtr previousElement = {});
     AccessibleItemWeakPtr focusedElement() const;
 
     void notifyAboutFocusedElementNameChanged();

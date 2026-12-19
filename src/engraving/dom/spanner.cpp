@@ -375,7 +375,12 @@ EngravingItem* SpannerSegment::prevSegmentElement()
 
 String SpannerSegment::accessibleInfo() const
 {
-    return spanner()->accessibleInfo();
+    return spanner() ? spanner()->accessibleInfo() : EngravingItem::accessibleInfo();
+}
+
+String SpannerSegment::screenReaderInfo() const
+{
+    return spanner() ? spanner()->screenReaderInfo() : EngravingItem::screenReaderInfo();
 }
 
 //---------------------------------------------------------

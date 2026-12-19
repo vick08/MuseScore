@@ -211,6 +211,11 @@ TranslatableString TripletFeel::subtypeUserName() const
 
 String TripletFeel::accessibleInfo() const
 {
-    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), translatedTypeUserName());
+    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), translatedSubtypeUserName());
+}
+
+String TripletFeel::screenReaderInfo() const
+{
+    return accessibleInfo();
 }
 }

@@ -91,6 +91,9 @@ public:
 
     bool isMelisma() const;
 
+    String accessibleInfo() const override;
+    String screenReaderInfo() const override;
+
     bool allowTimeAnchor() const override { return false; }
 
     using EngravingObject::undoChangeProperty;

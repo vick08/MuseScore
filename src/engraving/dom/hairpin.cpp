@@ -793,7 +793,7 @@ PropertyValue Hairpin::propertyDefault(Pid id) const
 
 String Hairpin::accessibleInfo() const
 {
-    return String(u"%1: %2").arg(TextLineBase::accessibleInfo(), translatedSubtypeUserName());
+    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), translatedSubtypeUserName());
 }
 
 PointF Hairpin::linePos(Grip grip, System** system) const

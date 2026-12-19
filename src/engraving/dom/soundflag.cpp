@@ -245,3 +245,15 @@ Color SoundFlag::iconBackgroundColor() const
 
     return color;
 }
+
+String SoundFlag::accessibleInfo() const
+{
+    String rez = EngravingItem::accessibleInfo();
+    if (!m_soundPresets.empty()) {
+        rez += u", " + m_soundPresets.join(u", ");
+    }
+    if (!m_playingTechnique.empty()) {
+        rez += u", " + m_playingTechnique;
+    }
+    return rez;
+}

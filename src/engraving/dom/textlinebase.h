@@ -152,6 +152,8 @@ public:
 
     static const std::array<Pid, 45>& textLineBasePropertyIds();
 
+    String accessibleInfo() const override;
+
     void reset() override;
 
 protected:

@@ -322,7 +322,7 @@ String HarpPedalDiagram::accessibleInfo() const
             s.append(u"♯ ");
             break;
         case PedalPosition::UNSET:
-            s.append(u" unset ");
+            s.append(muse::mtrc("engraving", "unset") + u" ");
             break;
         }
     }
@@ -339,6 +339,9 @@ String HarpPedalDiagram::screenReaderInfo() const
     String s;
 
     for (size_t idx = 0; idx < m_pedalState.size(); idx++) {
+        if (idx > 0) {
+            s.append(u" ");
+        }
         s.append(harpStringTypeToString(HarpStringType(idx)) + u" ");
         switch (m_pedalState.at(idx)) {
         case PedalPosition::FLAT:
@@ -351,7 +354,7 @@ String HarpPedalDiagram::screenReaderInfo() const
             s.append(muse::mtrc("engraving", TConv::userName(AccidentalVal::SHARP, true)));
             break;
         case PedalPosition::UNSET:
-            s.append(u" unset ");
+            s.append(muse::mtrc("engraving", "unset"));
             break;
         }
     }

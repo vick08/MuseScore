@@ -650,4 +650,46 @@ void TextLineBase::setPropertyFlags(Pid id, PropertyFlags f)
         SLine::setPropertyFlags(id, f);
     }
 }
+
+static String stripSymTags(const String& s)
+{
+    String out;
+    size_t pos = 0;
+    while (pos < s.size()) {
+        const size_t open = s.indexOf(u"<sym>", pos);
+        if (open == muse::nidx) {
+            out += s.mid(pos);
+            break;
+        }
+        out += s.mid(pos, open - pos);
+        const size_t close = s.indexOf(u"</sym>", open + 5);
+        if (close == muse::nidx) {
+            break;
+        }
+        pos = close + 6;
+    }
+    return out.simplified();
+}
+
+String TextLineBase::accessibleInfo() const
+{
+    String text;
+    if (!segmentsEmpty()) {
+        if (const SpannerSegment* seg = frontSegment()) {
+            if (seg->isTextLineBaseSegment()) {
+                const Text* segText = static_cast<const TextLineBaseSegment*>(seg)->text();
+                if (segText) {
+                    text = stripSymTags(segText->plainText());
+                }
+            }
+        }
+    }
+    if (text.isEmpty()) {
+        text = stripSymTags(beginText());
+    }
+    if (text.isEmpty()) {
+        return EngravingItem::accessibleInfo();
+    }
+    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), text);
+}
 }

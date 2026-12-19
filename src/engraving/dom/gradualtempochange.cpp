@@ -350,6 +350,14 @@ TranslatableString GradualTempoChange::subtypeUserName() const
     return TConv::userName(m_tempoChangeType);
 }
 
+String GradualTempoChange::accessibleInfo() const
+{
+    if (m_tempoChangeType == GradualTempoChangeType::Undefined) {
+        return TextLineBase::accessibleInfo();
+    }
+    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), translatedSubtypeUserName());
+}
+
 Sid GradualTempoChange::defaultPosSid() const
 {
     return placeAbove() ? Sid::tempoChangePosAbove : Sid::tempoChangePosBelow;

@@ -54,6 +54,7 @@ public:
     Sid getPropertyStyle(Pid id) const override;
     TranslatableString subtypeUserName() const override;
     String accessibleInfo() const override;
+    String screenReaderInfo() const override;
 
 private:
 

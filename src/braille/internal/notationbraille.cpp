@@ -55,7 +55,7 @@ using namespace mu::notation;
 namespace mu::engraving {
 void NotationBraille::init()
 {
-    setEnabled(brailleConfiguration()->braillePanelEnabled());
+    m_cursorPosition.val = -1;
     setCurrentItemPosition(-1, -1);
 
     setMode(BrailleMode::Navigation);
@@ -67,12 +67,14 @@ void NotationBraille::init()
     std::string welcome = braille_translate(table_for_literature.c_str(), "Welcome to MuseScore Studio!");
     setBrailleInfo(QString(welcome.c_str()));
 
+    updateTableForLyricsFromPreferences();
+    setEnabled(brailleConfiguration()->braillePanelEnabled());
+
     brailleConfiguration()->braillePanelEnabledChanged().onNotify(this, [this]() {
         bool enabled = brailleConfiguration()->braillePanelEnabled();
         setEnabled(enabled);
     });
 
-    updateTableForLyricsFromPreferences();
     brailleConfiguration()->brailleTableChanged().onNotify(this, [this]() {
         updateTableForLyricsFromPreferences();
     });
@@ -84,35 +86,68 @@ void NotationBraille::init()
     });
 
     projectSession()->currentNotationChanged().onNotify(this, [this]() {
-        if (notation()) {
-            notation()->interaction()->selectionChanged().onNotify(this, [this]() {
-                doBraille();
-            }, Mode::SetReplace);
+        if (m_currentNotation) {
+            if (INotationInteractionPtr prevInteraction = m_currentNotation->interaction()) {
+                prevInteraction->selectionChanged().disconnect(this);
+                if (INotationNoteInputPtr prevNoteInput = prevInteraction->noteInput()) {
+                    prevNoteInput->stateChanged().disconnect(this);
+                    prevNoteInput->noteAdded().disconnect(this);
+                }
+            }
+            m_currentNotation->notationChanged().disconnect(this);
+        }
 
-            notation()->notationChanged().onReceive(this, [this](const muse::RectF&) {
+        current_measure = nullptr;
+        current_engraving_item = nullptr;
+        current_bei = nullptr;
+        m_beil.clear();
+        m_braille_input.initialize();
+        setCurrentItemPosition(-1, -1);
+        m_cursorPosition.val = -1;
+
+        m_currentNotation = notation();
+        if (m_currentNotation) {
+            if (INotationInteractionPtr inter = m_currentNotation->interaction()) {
+                inter->selectionChanged().onNotify(this, [this]() {
+                    doBraille();
+                }, Mode::SetReplace);
+
+                if (INotationNoteInputPtr noteInput = inter->noteInput()) {
+                    noteInput->stateChanged().onNotify(this, [this]() {
+                        INotationInteractionPtr curInter = interaction();
+                        INotationNoteInputPtr curNoteInput = curInter ? curInter->noteInput() : nullptr;
+                        if (!curNoteInput) {
+                            return;
+                        }
+                        if (curNoteInput->isNoteInputMode()) {
+                            if (isNavigationMode()) {
+                                setMode(BrailleMode::BrailleInput);
+                            }
+                        } else {
+                            if (isBrailleInputMode()) {
+                                setMode(BrailleMode::Navigation);
+                            }
+                        }
+                    }, Mode::SetReplace);
+
+                    noteInput->noteAdded().onNotify(this, [this]() {
+                        if (currentEngravingItem() && currentEngravingItem()->isNote()) {
+                            LOGD() << "Note added: " << currentEngravingItem()->accessibleInfo();
+                            Note* note = toNote(currentEngravingItem());
+                            brailleInput()->setOctave(note->octave());
+                        }
+                    }, Mode::SetReplace);
+                }
+            }
+
+            m_currentNotation->notationChanged().onReceive(this, [this](const muse::RectF&) {
                 setCurrentItemPosition(0, 0);
                 doBraille(true);
             }, Mode::SetReplace);
 
-            notation()->interaction()->noteInput()->stateChanged().onNotify(this, [this]() {
-                if (interaction()->noteInput()->isNoteInputMode()) {
-                    if (isNavigationMode()) {
-                        setMode(BrailleMode::BrailleInput);
-                    }
-                } else {
-                    if (isBrailleInputMode()) {
-                        setMode(BrailleMode::Navigation);
-                    }
-                }
-            }, Mode::SetReplace);
-
-            notation()->interaction()->noteInput()->noteAdded().onNotify(this, [this]() {
-                if (currentEngravingItem() && currentEngravingItem()->isNote()) {
-                    LOGD() << "Note added: " << currentEngravingItem()->accessibleInfo();
-                    Note* note = toNote(currentEngravingItem());
-                    brailleInput()->setOctave(note->octave());
-                }
-            }, Mode::SetReplace);
+            if (m_enabled.val) {
+                doBraille(true);
+            }
         }
     }, Mode::SetReplace);
 }
@@ -135,16 +170,28 @@ void NotationBraille::updateTableForLyricsFromPreferences()
 
 void NotationBraille::doBraille(bool force)
 {
-    if (brailleConfiguration()->braillePanelEnabled()) {
+    if (!brailleConfiguration()->braillePanelEnabled()) {
+        return;
+    }
+
+    Selection* sel = selection();
+    if (!score() || !sel) {
+        return;
+    }
+
+    {
         EngravingItem* e = nullptr;
         Measure* m = nullptr;
 
-        if (selection()->isSingle()) {
-            e = selection()->element();
-            LOGD() << " selected " << e->accessibleInfo();
-            m = e->findMeasure();
-        } else if (selection()->isRange()) {
-            for (auto el: selection()->elements()) {
+        if (sel->isSingle()) {
+            e = sel->element();
+            if (e) {
+                LOGD() << " selected " << e->accessibleInfo();
+                m = e->findMeasure();
+            }
+        } else if (sel->isRange()) {
+            const auto& elements = sel->elements();
+            for (auto el : elements) {
                 if (el->isMeasure()) {
                     m = toMeasure(el);
                     break;
@@ -155,10 +202,13 @@ void NotationBraille::doBraille(bool force)
                     }
                 }
             }
-            e = m ? m : selection()->elements().front();
-        } else if (selection()->isList()) {
-            e = selection()->elements().front();
-            m = e->findMeasure();
+            e = m ? m : (!elements.empty() ? elements.front() : nullptr);
+        } else if (sel->isList()) {
+            const auto& elements = sel->elements();
+            if (!elements.empty()) {
+                e = elements.front();
+                m = e ? e->findMeasure() : nullptr;
+            }
         }
         if (e) {
             setCurrentEngravingItem(e, false);
@@ -195,12 +245,17 @@ void NotationBraille::doBraille(bool force)
 
 mu::engraving::Score* NotationBraille::score()
 {
-    return notation()->elements()->msScore()->score();
+    INotationPtr n = notation();
+    if (!n || !n->elements() || !n->elements()->msScore()) {
+        return nullptr;
+    }
+    return n->elements()->msScore()->score();
 }
 
 mu::engraving::Selection* NotationBraille::selection()
 {
-    return &score()->selection();
+    Score* s = score();
+    return s ? &s->selection() : nullptr;
 }
 
 ValCh<std::string> NotationBraille::brailleInfo() const
@@ -254,6 +309,10 @@ void NotationBraille::setEnabled(bool enabled)
         return;
     }
     m_enabled.set(enabled);
+
+    if (enabled && notation()) {
+        doBraille(true);
+    }
 }
 
 void NotationBraille::setIntervalDirection(const BrailleIntervalDirection direction)
@@ -296,7 +355,7 @@ void NotationBraille::setCursorPosition(const int pos)
         return;
     }
 
-    if (m_cursorPosition.val == pos || pos == 0) {
+    if (m_cursorPosition.val == pos || pos < 0) {
         return;
     }
 
@@ -440,6 +499,10 @@ void NotationBraille::setKeys(const QString& sequence)
     LOGD() << sequence;
     std::string seq = sequence.toStdString();
     m_keys.set(seq);
+
+    if (!interaction() || !score()) {
+        return;
+    }
 
     if (seq == "Left") {
         interaction()->select(SelectionTarget::PrevChord);
@@ -858,9 +921,13 @@ bool NotationBraille::setVoice(bool new_voice)
         interaction()->noteInput()->setCurrentVoice(voices + 1);
         return true;
     } else {
-        Segment* segment = score()->inputState().segment();
-        Measure* measure = segment->measure();
-        if (!measure->hasVoice(staff + 1) && segment->tick() == measure->tick()) {
+        Score* s = score();
+        Segment* segment = s ? s->inputState().segment() : nullptr;
+        Measure* measure = segment ? segment->measure() : nullptr;
+        if (!measure) {
+            return false;
+        }
+        if (!measure->hasVoice(staff * VOICES + 1) && segment->tick() == measure->tick()) {
             interaction()->noteInput()->setCurrentVoice(0);
         }
         return false;
@@ -884,25 +951,29 @@ void NotationBraille::setMode(const BrailleMode mode)
 
 void NotationBraille::toggleMode()
 {
-    switch ((BrailleMode)mode().val) {
-    case BrailleMode::Undefined:
-    case BrailleMode::Navigation:
-        setMode(BrailleMode::BrailleInput);
-        break;
-    case BrailleMode::BrailleInput:
-        setMode(BrailleMode::Navigation);
-        break;
+    INotationInteractionPtr inter = interaction();
+    INotationNoteInputPtr noteInput = inter ? inter->noteInput() : nullptr;
+    if (!noteInput) {
+        return;
     }
 
-    commandDispatcher()->dispatch(notation::ToggleNoteInputDefaultCommand {});
+    if (isNavigationMode() || !noteInput->isNoteInputMode()) {
+        noteInput->startNoteInput(NoteInputMethod::BY_NOTE_NAME, /*focusNotation=*/ false, /*announce=*/ false);
+    } else {
+        noteInput->endNoteInput(/*resetState=*/ false, /*announce=*/ false);
+    }
 
-    const QString stateTitle = interaction()->noteInput()->isNoteInputMode()
+    setMode(noteInput->isNoteInputMode() ? BrailleMode::BrailleInput : BrailleMode::Navigation);
+
+    const QString stateTitle = noteInput->isNoteInputMode()
                                //: Braille input with 6 keyboard keys (F,D,S & J,K,L) to represent the 6 dots in a braille cell.
                                ? muse::qtrc("braille/notation", "Six-key input mode")
                                //: Braille navigation.
                                : muse::qtrc("braille/notation", "Navigation mode");
 
-    accessibilityController()->announce(stateTitle);
+    if (accessibilityController()) {
+        accessibilityController()->announce(stateTitle);
+    }
 }
 
 bool NotationBraille::isNavigationMode()

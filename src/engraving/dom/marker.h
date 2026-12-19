@@ -77,6 +77,7 @@ public:
     EngravingItem* nextSegmentElement() override;
     EngravingItem* prevSegmentElement() override;
     String accessibleInfo() const override;
+    String screenReaderInfo() const override;
 
     bool positionRelativeToNoteheadRest() const override { return false; }
 

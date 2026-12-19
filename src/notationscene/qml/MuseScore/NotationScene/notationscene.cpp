@@ -100,6 +100,7 @@ NotationScene::NotationScene(QQuickItem* parent)
 NotationScene::~NotationScene()
 {
     if (notation() && isMainView()) {
+        notation()->accessibility()->setEnabled(false);
         notation()->accessibility()->setMapToScreenFunc(nullptr);
         notation()->interaction()->setGetViewRectFunc(nullptr);
     }
@@ -313,6 +314,8 @@ void NotationScene::onLoadNotation(INotationPtr)
         notation()->interaction()->setGetViewRectFunc([this]() {
             return viewport();
         });
+
+        notation()->accessibility()->setEnabled(hasFocus());
     }
 
     async::Async::call(this, [this](){
@@ -335,6 +338,7 @@ void NotationScene::onUnloadNotation(INotationPtr)
 
     if (isMainView()) {
         disconnect(this, &QQuickPaintedItem::focusChanged, this, nullptr);
+        notation()->accessibility()->setEnabled(false);
         notation()->accessibility()->setMapToScreenFunc(nullptr);
         notation()->interaction()->setGetViewRectFunc(nullptr);
     }

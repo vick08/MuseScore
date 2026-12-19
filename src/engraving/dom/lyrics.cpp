@@ -22,6 +22,8 @@
 
 #include "lyrics.h"
 
+#include "translation.h"
+
 #include "types/translatablestring.h"
 
 #include "../editing/navigation.h"
@@ -592,6 +594,40 @@ void Lyrics::reset()
 //
 // Remove lyric-final melisma lines and reset the alignment of the lyric
 //---------------------------------------------------------
+
+String Lyrics::accessibleInfo() const
+{
+    String info = muse::mtrc("engraving", "%1, verse %2")
+                  .arg(EngravingItem::accessibleInfo(), String::number(m_verse + 1));
+    String text = plainText().simplified();
+    if (!text.isEmpty()) {
+        info += u", " + text;
+    }
+    if (m_syllabic != LyricsSyllabic::SINGLE) {
+        switch (m_syllabic) {
+        case LyricsSyllabic::BEGIN:
+            info += u", " + muse::mtrc("engraving", "begin");
+            break;
+        case LyricsSyllabic::MIDDLE:
+            info += u", " + muse::mtrc("engraving", "middle");
+            break;
+        case LyricsSyllabic::END:
+            info += u", " + muse::mtrc("engraving", "end");
+            break;
+        case LyricsSyllabic::SINGLE:
+            break;
+        }
+    }
+    if (isMelisma()) {
+        info += u", " + muse::mtrc("engraving", "Melisma");
+    }
+    return info;
+}
+
+String Lyrics::screenReaderInfo() const
+{
+    return accessibleInfo();
+}
 
 void Lyrics::removeInvalidSegments()
 {

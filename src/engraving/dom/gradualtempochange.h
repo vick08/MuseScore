@@ -57,6 +57,7 @@ public:
     Sid getPropertyStyle(Pid id) const override;
 
     TranslatableString subtypeUserName() const override;
+    String accessibleInfo() const override;
 
     bool snapToItemAfter() const { return m_snapToItemAfter; }
     void setSnapToItemAfter(bool v) { m_snapToItemAfter = v; }

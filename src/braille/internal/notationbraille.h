@@ -119,6 +119,7 @@ private:
 
     IntervalDirection currentIntervalDirection();
 
+    notation::INotationPtr m_currentNotation;
     Measure* current_measure = nullptr;
     EngravingItem* current_engraving_item = nullptr;
     BrailleEngravingItem* current_bei = nullptr;

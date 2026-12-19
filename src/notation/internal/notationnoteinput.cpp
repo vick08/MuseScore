@@ -132,7 +132,7 @@ const NoteInputState& NotationNoteInput::state() const
 }
 
 //! NOTE Copied from `void ScoreView::startNoteEntry()`
-void NotationNoteInput::startNoteInput(NoteInputMethod method, bool focusNotation)
+void NotationNoteInput::startNoteInput(NoteInputMethod method, bool focusNotation, bool announce)
 {
     TRACEFUNC;
 
@@ -196,7 +196,9 @@ void NotationNoteInput::startNoteInput(NoteInputMethod method, bool focusNotatio
     notifyAboutStateChanged();
 
     m_interaction->showItem(el);
-    announce(nameOfNoteInputMethod(method).translated());
+    if (announce) {
+        this->announce(nameOfNoteInputMethod(method).translated());
+    }
 }
 
 EngravingItem* NotationNoteInput::resolveNoteInputStartPosition() const
@@ -414,7 +416,7 @@ NoteVal NotationNoteInput::noteValForLine(int line) const
     return nval;
 }
 
-void NotationNoteInput::endNoteInput(bool resetState)
+void NotationNoteInput::endNoteInput(bool resetState, bool announce)
 {
     TRACEFUNC;
 
@@ -445,7 +447,9 @@ void NotationNoteInput::endNoteInput(bool resetState)
 
     notifyAboutNoteInputEnded();
     updateInputState();
-    announce(TranslatableString("noteInputMethod", "Normal mode").translated());
+    if (announce) {
+        this->announce(TranslatableString("noteInputMethod", "Normal mode").translated());
+    }
 }
 
 Channel</*focusNotation*/ bool> NotationNoteInput::noteInputStarted() const

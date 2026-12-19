@@ -2693,27 +2693,27 @@ static void onFocusedItemChanged(EngravingItem* item)
     }
 
     AccessibleRoot* currAccRoot = accessible->accessibleRoot();
-    AccessibleRoot* accRoot = score->rootItem()->accessible()->accessibleRoot();
-    AccessibleRoot* dummyAccRoot = score->dummy()->rootItem()->accessible()->accessibleRoot();
+    AccessibleRoot* accRoot = (score->rootItem() && score->rootItem()->accessible())
+                              ? score->rootItem()->accessible()->accessibleRoot()
+                              : nullptr;
+    AccessibleRoot* dummyAccRoot = (score->dummy() && score->dummy()->rootItem() && score->dummy()->rootItem()->accessible())
+                                   ? score->dummy()->rootItem()->accessible()->accessibleRoot()
+                                   : nullptr;
 
     if (accRoot && currAccRoot == accRoot && accRoot->registered() && accRoot->enabled()) {
-        accRoot->setFocusedElement(accessible);
-
-        if (AccessibleItemPtr focusedElement = dummyAccRoot->focusedElement().lock()) {
-            accRoot->updateStaffInfo(accessible, focusedElement);
+        AccessibleItemWeakPtr prev = dummyAccRoot ? dummyAccRoot->focusedElement() : AccessibleItemWeakPtr();
+        if (dummyAccRoot && !prev.expired()) {
+            dummyAccRoot->setFocusedElement(nullptr);
         }
-
-        dummyAccRoot->setFocusedElement(nullptr);
+        accRoot->setFocusedElement(accessible, true, prev);
     }
 
     if (dummyAccRoot && currAccRoot == dummyAccRoot && dummyAccRoot->registered() && dummyAccRoot->enabled()) {
-        dummyAccRoot->setFocusedElement(accessible);
-
-        if (AccessibleItemPtr focusedElement = accRoot->focusedElement().lock()) {
-            dummyAccRoot->updateStaffInfo(accessible, focusedElement);
+        AccessibleItemWeakPtr prev = accRoot ? accRoot->focusedElement() : AccessibleItemWeakPtr();
+        if (accRoot && !prev.expired()) {
+            accRoot->setFocusedElement(nullptr);
         }
-
-        accRoot->setFocusedElement(nullptr);
+        dummyAccRoot->setFocusedElement(accessible, true, prev);
     }
 #else
     UNUSED(item);

@@ -47,15 +47,17 @@ AccessibleRoot::~AccessibleRoot()
     m_element = nullptr;
 }
 
-void AccessibleRoot::setFocusedElement(AccessibleItemPtr e, bool voiceStaffInfoChange)
+void AccessibleRoot::setFocusedElement(AccessibleItemPtr e, bool voiceStaffInfoChange, AccessibleItemWeakPtr previousElement)
 {
     if (!m_enabled) {
         return; // User is outside the score panel (e.g. in the Braille panel).
     }
 
     AccessibleItemWeakPtr old = m_focusedElement;
-    updateStaffInfo(e, old, voiceStaffInfoChange);
+    AccessibleItemWeakPtr staffRef = !previousElement.expired() ? previousElement : old;
+    updateStaffInfo(e, staffRef, voiceStaffInfoChange);
 
+    m_focusedElement.reset();
     if (auto oldItem = old.lock()) {
         oldItem->notifyAboutFocus(false);
     }
@@ -176,12 +178,17 @@ QString AccessibleRoot::rangeSelectionInfo()
     Segment* startSegment = selection.startSegment();
     Segment* endSegment = selection.endSegment();
 
-    if (endSegment) {
+    if (!endSegment) {
+        endSegment = score->lastSegment();
+        if (endSegment && !endSegment->isChordRestType()) {
+            endSegment = endSegment->prev1(SegmentType::ChordRest);
+        }
+    } else {
         // Make end beat match status bar text
         endSegment = endSegment->prev1(SegmentType::ChordRest);
     }
 
-    IF_ASSERT_FAILED(selection.isRange() && startSegment && endSegment) {
+    IF_ASSERT_FAILED(selection.isRange() && startSegment && endSegment && selection.staffEnd() > 0) {
         return QString();
     }
 

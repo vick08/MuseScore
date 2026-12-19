@@ -317,6 +317,9 @@ void BrailleInputState::initialize()
     _input_buffer.clear();
     _code_num = 0;
     _note_slur = _long_slur_start = _long_slur_stop = _tie = false;
+    clearTie();
+    clearSlur();
+    clearLongSlur();
     _note_group = NoteGroup::Group1;
     _intervals.clear();
     _accord = false;

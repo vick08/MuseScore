@@ -122,6 +122,7 @@ public:
     static GuitarBendType bendTypeFromActionIcon(ActionIconType actionIconType);
     GuitarBendType bendType() const { return m_bendType; }
     void setBendType(GuitarBendType t);
+    String accessibleInfo() const override;
 
     VibratoType dipVibratoType() const { return m_dipVibratoType; }
     void setDipVibratoType(VibratoType v) { m_dipVibratoType = v; }

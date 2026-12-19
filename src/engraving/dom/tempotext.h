@@ -93,6 +93,7 @@ public:
     bool setProperty(Pid propertyId, const PropertyValue&) override;
     PropertyValue propertyDefault(Pid id) const override;
     String accessibleInfo() const override;
+    String screenReaderInfo() const override;
 
     bool positionRelativeToNoteheadRest() const override { return true; }
 

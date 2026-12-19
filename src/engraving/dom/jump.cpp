@@ -209,6 +209,15 @@ String Jump::accessibleInfo() const
     return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), this->jumpTypeUserName());
 }
 
+String Jump::screenReaderInfo() const
+{
+    if (jumpType() == JumpType::USER && !plainText().simplified().isEmpty()) {
+        return TextBase::screenReaderInfo();
+    }
+
+    return accessibleInfo();
+}
+
 //---------------------------------------------------------
 //   subtypeUserName
 //---------------------------------------------------------

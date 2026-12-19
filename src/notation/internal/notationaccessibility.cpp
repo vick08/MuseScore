@@ -90,6 +90,10 @@ void NotationAccessibility::setMapToScreenFunc(const AccessibleMapToScreenFunc& 
 void NotationAccessibility::setEnabled(bool enabled)
 {
 #ifndef ENGRAVING_NO_ACCESSIBILITY
+    if (!score()) {
+        return;
+    }
+
     std::vector<AccessibleRoot*> roots {
         score()->rootItem()->accessible()->accessibleRoot(),
         score()->dummy()->rootItem()->accessible()->accessibleRoot()
@@ -99,12 +103,13 @@ void NotationAccessibility::setEnabled(bool enabled)
     AccessibleItemPtr selectedElementAccItem = selectedElement ? selectedElement->accessible() : nullptr;
 
     for (AccessibleRoot* root : roots) {
-        root->setEnabled(enabled);
-
         if (!enabled) {
             root->setFocusedElement(nullptr);
+            root->setEnabled(false);
             continue;
         }
+
+        root->setEnabled(true);
 
         if (!selectedElementAccItem) {
             continue;
@@ -170,7 +175,12 @@ String NotationAccessibility::rangeAccessibilityInfo() const
         endSegment = endSegment->prev1MM();
     }
 
-    EngravingItem::BarBeat startBarbeat = selection()->startSegment()->barbeat();
+    const mu::engraving::Segment* startSegment = selection()->startSegment();
+    if (!startSegment || !endSegment) {
+        return String();
+    }
+
+    EngravingItem::BarBeat startBarbeat = startSegment->barbeat();
 
     String start = muse::mtrc("engraving", "Start measure: %1").arg(String::number(startBarbeat.bar));
     if (startBarbeat.displayedBar != startBarbeat.bar) {
@@ -206,9 +216,10 @@ String NotationAccessibility::singleElementAccessibilityInfo() const
     if (element->hasStaff()) {
         String staff = muse::mtrc("notation", "Staff %1").arg(element->staffIdx() + 1);
 
-        String staffName = element->originPart()->longName(element->tick());
-        if (staffName.isEmpty()) {
-            staffName = element->originPart()->partName();
+        const Part* origin = element->originPart();
+        String staffName = origin ? origin->longName(element->tick()) : String();
+        if (staffName.isEmpty() && origin) {
+            staffName = origin->partName();
         }
 
         if (staffName.isEmpty()) {

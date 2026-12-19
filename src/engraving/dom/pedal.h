@@ -79,6 +79,8 @@ public:
     Pedal* findNextInStaff() const;
     bool connect45HookToNext() const;
 
+    String accessibleInfo() const override;
+
     friend class PedalLine;
 };
 } // namespace mu::engraving

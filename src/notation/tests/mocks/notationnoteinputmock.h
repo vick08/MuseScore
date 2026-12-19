@@ -34,8 +34,8 @@ public:
 
     MOCK_METHOD(const NoteInputState&, state, (), (const, override));
 
-    MOCK_METHOD(void, startNoteInput, (NoteInputMethod, bool), (override));
-    MOCK_METHOD(void, endNoteInput, (bool), (override));
+    MOCK_METHOD(void, startNoteInput, (NoteInputMethod, bool, bool), (override));
+    MOCK_METHOD(void, endNoteInput, (bool, bool), (override));
 
     MOCK_METHOD(muse::async::Channel<bool>, noteInputStarted, (), (const, override));
     MOCK_METHOD(muse::async::Notification, noteInputEnded, (), (const, override));

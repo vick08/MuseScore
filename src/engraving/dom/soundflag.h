@@ -72,6 +72,8 @@ public:
     muse::draw::Font iconFont() const;
     Color iconBackgroundColor() const;
 
+    String accessibleInfo() const override;
+
 private:
     PresetCodes m_soundPresets;
     PlayingTechniqueCode m_playingTechnique;

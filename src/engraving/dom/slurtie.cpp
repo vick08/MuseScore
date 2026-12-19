@@ -499,6 +499,15 @@ void SlurTie::reset()
     undoResetProperty(Pid::MASK_SLURTIE_MEASURE_NUMBERS);
 }
 
+String SlurTie::accessibleInfo() const
+{
+    String rez = EngravingItem::accessibleInfo();
+    if (m_styleType != SlurStyleType::Solid && m_styleType != SlurStyleType::Undefined) {
+        rez += u", " + translatedSubtypeUserName();
+    }
+    return rez;
+}
+
 muse::TranslatableString SlurTie::subtypeUserName() const
 {
     switch (m_styleType) {

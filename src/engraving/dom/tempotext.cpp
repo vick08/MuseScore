@@ -428,6 +428,16 @@ String TempoText::accessibleInfo() const
     return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), info);
 }
 
+String TempoText::screenReaderInfo() const
+{
+    String info = tempoInfo();
+    if (info.empty()) {
+        return TextBase::screenReaderInfo();
+    }
+
+    return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), info);
+}
+
 String TempoText::tempoInfo() const
 {
     TDuration t1;

@@ -68,7 +68,7 @@ StyledFlickable {
             pixelSize: ui.theme.bodyFont.pixelSize
         }
         text: brailleModel.brailleInfo
-        wrapMode: Text.AlignLeft
+        wrapMode: Text.Wrap
 
         property var keyMap: new Map([
             [Qt.Key_0, "0"],
@@ -253,7 +253,7 @@ StyledFlickable {
                 }
             }
             // Intercept keys in the keyMap.
-            if (keyMap.get(event.key) !== "") {
+            if (keyMap.has(event.key)) {
                 event.accepted = true;
                 return;
             }
@@ -294,28 +294,30 @@ StyledFlickable {
                 && event.key !== Qt.Key_Alt
                 && event.key !== Qt.Key_Control
             ) {
+                if (!keyMap.has(event.key)) {
+                    return;
+                }
+
                 ++brailleModel.keys_pressed;
 
                 var keys = "";
 
-                if (event.modifiers === Qt.ShiftModifier) {
-                    keys = keys === "" ? "Shift" : keys += "+Shift";
+                if (event.modifiers & Qt.ShiftModifier) {
+                    keys = keys === "" ? "Shift" : keys + "+Shift";
                 }
 
-                if (event.modifiers === Qt.AltModifier) {
-                    keys = keys === "" ? "Alt" : keys += "+Alt";
+                if (event.modifiers & Qt.AltModifier) {
+                    keys = keys === "" ? "Alt" : keys + "+Alt";
                 }
-                if (event.modifiers === Qt.ControlModifier) {
-                    keys = keys === "" ? "Ctrl" : keys += "+Ctrl";
+                if (event.modifiers & Qt.ControlModifier) {
+                    keys = keys === "" ? "Ctrl" : keys + "+Ctrl";
                 }
 
                 if (keys !== "") {
                     keys += "+";
                 }
 
-                if (keyMap.get(event.key) !== "") {
-                    keys += keyMap.get(event.key);
-                }
+                keys += keyMap.get(event.key);
 
                 if (keys !== "Left"
                     && keys !== "Right"
@@ -336,6 +338,10 @@ StyledFlickable {
                 && event.key !== Qt.Key_Alt
                 && event.key !== Qt.Key_Control
             ) {
+                if (!keyMap.has(event.key) || brailleModel.keys_pressed <= 0) {
+                    return;
+                }
+
                 brailleModel.keys_pressed--;
 
                 if(brailleModel.keys_pressed <= 0) {

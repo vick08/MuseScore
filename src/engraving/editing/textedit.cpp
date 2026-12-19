@@ -501,69 +501,77 @@ bool TextBase::edit(EditData& ed)
             return true;
 
         case Key_Delete: {
-            int startPosition = cursor->currentPosition();
-
             if (ctrlPressed) {
                 // delete next word
                 cursor->movePosition(TextCursor::MoveOperation::NextWord, TextCursor::MoveMode::KeepAnchor);
-                int endPosition = cursor->currentPosition();
+                TextCursor::Range range = cursor->selectionRange();
                 String text = cursor->selectedText();
 
                 s.clear();
 
                 if (deleteSelectedText()) {
-                    notifyAboutTextRemoved(startPosition, endPosition, text);
+                    notifyAboutTextRemoved(range.startPosition, range.endPosition, text);
                 }
             } else {
+                TextCursor::Range range = cursor->selectionRange();
                 String text = cursor->selectedText();
 
                 if (!deleteSelectedText()) {
                     // if you are on the end of the line, delete the newline char
                     if (cursor->column() == cursor->columns()) {
                         size_t cursorRow = cursor->row();
+                        int removePos = cursor->currentPosition();
                         cursor->movePosition(TextCursor::MoveOperation::Down);
                         if (cursor->row() != cursorRow) {
                             cursor->movePosition(TextCursor::MoveOperation::StartOfLine);
                             score()->undo(new JoinText(cursor));
+                            notifyAboutTextRemoved(removePos, removePos + 1, u"\n");
                         }
                     } else {
-                        score()->undo(new RemoveText(cursor, String(cursor->currentCharacter())));
+                        int removePos = cursor->currentPosition();
+                        String removed(cursor->currentCharacter());
+                        score()->undo(new RemoveText(cursor, removed));
+                        notifyAboutTextRemoved(removePos, removePos + static_cast<int>(removed.size()), removed);
                     }
                 } else {
-                    notifyAboutTextRemoved(startPosition + 1, startPosition, text);
+                    notifyAboutTextRemoved(range.startPosition, range.endPosition, text);
                 }
             }
             return true;
         }
 
         case Key_Backspace: {
-            int startPosition = cursor->currentPosition();
-
             if (ctrlPressed) {
                 // delete last word
                 cursor->movePosition(TextCursor::MoveOperation::WordLeft, TextCursor::MoveMode::KeepAnchor);
-                int endPosition = cursor->currentPosition();
+                TextCursor::Range range = cursor->selectionRange();
                 String text = cursor->selectedText();
 
                 s.clear();
 
                 if (deleteSelectedText()) {
-                    notifyAboutTextRemoved(startPosition, endPosition, text);
+                    notifyAboutTextRemoved(range.startPosition, range.endPosition, text);
                 }
             } else {
+                TextCursor::Range range = cursor->selectionRange();
                 String text = cursor->selectedText();
 
                 if (!deleteSelectedText()) {
                     if (cursor->column() == 0 && m_cursor->row() != 0) {
+                        int removePos = cursor->currentPosition() - 1;
                         score()->undo(new JoinText(cursor));
+                        notifyAboutTextRemoved(removePos, removePos + 1, u"\n");
                     } else {
                         if (!cursor->movePosition(TextCursor::MoveOperation::Left)) {
                             return false;
                         }
-                        score()->undo(new RemoveText(cursor, String(cursor->currentCharacter())));
+                        int removePos = cursor->currentPosition();
+                        String removed(cursor->currentCharacter());
+                        score()->undo(new RemoveText(cursor, removed));
+                        notifyAboutTextRemoved(removePos, removePos + static_cast<int>(removed.size()), removed);
                     }
                 } else {
-                    notifyAboutTextRemoved(startPosition, startPosition - 1, text);
+                    notifyAboutTextRemoved(range.startPosition, range.endPosition, text);
                 }
             }
             return true;
@@ -757,14 +765,18 @@ bool TextBase::edit(EditData& ed)
         }
     }
     if (!s.isEmpty()) {
-        deleteSelectedText();
+        TextCursor::Range removedRange = cursor->selectionRange();
+        String removedText = cursor->hasSelection() ? cursor->selectedText() : String();
+        if (deleteSelectedText()) {
+            notifyAboutTextRemoved(removedRange.startPosition, removedRange.endPosition, removedText);
+        }
         if (currentFormat->fontFamily() == u"ScoreText") {
             currentFormat->setFontFamily(propertyDefault(Pid::FONT_FACE).value<String>());
         }
+        int startPosition = cursor->currentPosition();
         score()->undo(new InsertText(m_cursor, s));
 
-        int startPosition = cursor->currentPosition();
-        notifyAboutTextInserted(startPosition, startPosition + static_cast<int>(s.size()), s);
+        notifyAboutTextInserted(startPosition, cursor->currentPosition(), s);
     }
     return true;
 }
