@@ -156,6 +156,7 @@ public:
 
     int subtype() const override { return static_cast<int>(m_styleType) + 1; }
     TranslatableString subtypeUserName() const override;
+    String accessibleInfo() const override;
 
     AutoOnOff maskSlurTieSignatures() const { return m_maskSlurTieSignatures; }
     void setMaskSlurTieSignatures(AutoOnOff val) { m_maskSlurTieSignatures = val; }

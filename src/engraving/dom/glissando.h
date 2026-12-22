@@ -100,6 +100,7 @@ public:
     PropertyValue propertyDefault(Pid) const override;
 
     TranslatableString subtypeUserName() const override;
+    String accessibleInfo() const override;
 
     static bool pitchSteps(const Spanner* spanner, std::vector<int>& pitchOffsets);
 

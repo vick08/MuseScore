@@ -34,6 +34,8 @@
 #include "actionicon.h"
 #include "chord.h"
 #include "guitarbend.h"
+
+#include "translation.h"
 #include "note.h"
 #include "part.h"
 #include "rest.h"
@@ -1076,6 +1078,42 @@ GuitarBendType GuitarBend::bendTypeFromActionIcon(ActionIconType actionIconType)
     default:
         return GuitarBendType::BEND;
     }
+}
+
+String GuitarBend::accessibleInfo() const
+{
+    String typeName;
+    switch (m_bendType) {
+    case GuitarBendType::BEND:
+        typeName = muse::mtrc("engraving", "Bend");
+        break;
+    case GuitarBendType::PRE_BEND:
+        typeName = muse::mtrc("engraving", "Pre-bend");
+        break;
+    case GuitarBendType::GRACE_NOTE_BEND:
+        typeName = muse::mtrc("engraving", "Grace note bend");
+        break;
+    case GuitarBendType::SLIGHT_BEND:
+        typeName = muse::mtrc("engraving", "Slight bend");
+        break;
+    case GuitarBendType::DIVE:
+        typeName = muse::mtrc("engraving", "Dive");
+        break;
+    case GuitarBendType::PRE_DIVE:
+        typeName = muse::mtrc("engraving", "Pre-dive");
+        break;
+    case GuitarBendType::DIP:
+        typeName = muse::mtrc("engraving", "Dip");
+        break;
+    case GuitarBendType::SCOOP:
+        typeName = muse::mtrc("engraving", "Scoop");
+        break;
+    }
+    const String& digit = ldata()->bendDigit();
+    if (!digit.isEmpty()) {
+        return String(u"%1, %2").arg(typeName, digit);
+    }
+    return typeName;
 }
 
 void GuitarBend::setBendType(GuitarBendType t)

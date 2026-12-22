@@ -160,6 +160,7 @@ public:
 
     EngravingItem* nextElement() override;
     EngravingItem* prevElement() override;
+    String accessibleInfo() const override;
 
 private:
 

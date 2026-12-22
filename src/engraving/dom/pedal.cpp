@@ -22,6 +22,8 @@
 
 #include "pedal.h"
 
+#include "translation.h"
+
 #include "chord.h"
 #include "chordrest.h"
 #include "dummyparent.h"
@@ -305,5 +307,13 @@ PointF Pedal::linePos(Grip grip, System** sys) const
 Sid Pedal::defaultPosSid() const
 {
     return placeAbove() ? Sid::pedalPosAbove : Sid::pedalPosBelow;
+}
+
+String Pedal::accessibleInfo() const
+{
+    if (beginText() == PEDAL_SYMBOL || beginText().contains(u"<sym>keyboardPedalPed</sym>")) {
+        return String(u"%1: %2").arg(EngravingItem::accessibleInfo(), muse::mtrc("engraving", "Ped."));
+    }
+    return TextLineBase::accessibleInfo();
 }
 }

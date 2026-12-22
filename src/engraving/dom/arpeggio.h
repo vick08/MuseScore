@@ -55,6 +55,7 @@ public:
 
     int subtype() const override { return int(m_arpeggioType); }
     TranslatableString subtypeUserName() const override;
+    String accessibleInfo() const override;
 
     Chord* chord() const { return (Chord*)ownershipParent(); }
 

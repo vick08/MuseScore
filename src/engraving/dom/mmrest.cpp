@@ -22,6 +22,8 @@
 
 #include "mmrest.h"
 
+#include "translation.h"
+
 #include "measure.h"
 #include "part.h"
 #include "score.h"
@@ -140,4 +142,18 @@ bool MMRest::setProperty(Pid propertyId, const PropertyValue& v)
         return Rest::setProperty(propertyId, v);
     }
     return true;
+}
+
+String MMRest::accessibleInfo() const
+{
+    const int count = ldata()->number > 0 ? ldata()->number : (measure() ? measure()->mmRestCount() : 0);
+    if (count > 0) {
+        return muse::mtrc("engraving", "%1: %2 measures").arg(EngravingItem::accessibleInfo(), String::number(count));
+    }
+    return EngravingItem::accessibleInfo();
+}
+
+String MMRest::screenReaderInfo() const
+{
+    return accessibleInfo();
 }

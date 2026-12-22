@@ -221,6 +221,16 @@ static bool hasPrintedNestedTupletOnSide(const Tuplet* tuplet, bool up)
 //    "Triplet" etc., from the number of notes in the tuplet
 //---------------------------------------------------------
 
+String Tuplet::accessibleInfo() const
+{
+    String rez = typeUserName(m_ratio.numerator());
+    if (m_numberType == TupletNumberType::SHOW_RELATION) {
+        rez += u" (" + muse::mtrc("engraving", "%1 in %2")
+               .arg(String::number(m_ratio.numerator()), String::number(m_ratio.denominator())) + u")";
+    }
+    return rez;
+}
+
 String Tuplet::typeUserName(int numerator)
 {
     switch (numerator) {

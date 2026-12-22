@@ -539,3 +539,8 @@ muse::TranslatableString Arpeggio::subtypeUserName() const
 {
     return arpeggioTypeName();
 }
+
+String Arpeggio::accessibleInfo() const
+{
+    return translatedSubtypeUserName();
+}

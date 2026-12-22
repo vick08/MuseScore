@@ -462,4 +462,13 @@ TranslatableString Glissando::subtypeUserName() const
 {
     return TConv::userName(glissandoType());
 }
+
+String Glissando::accessibleInfo() const
+{
+    String rez = translatedSubtypeUserName();
+    if (showText() && !text().isEmpty()) {
+        rez += u", " + text().simplified();
+    }
+    return rez;
+}
 }

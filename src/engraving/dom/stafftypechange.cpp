@@ -260,3 +260,15 @@ PropertyValue StaffTypeChange::propertyDefault(Pid id) const
         return EngravingItem::propertyDefault(id);
     }
 }
+
+String StaffTypeChange::accessibleInfo() const
+{
+    String rez = EngravingItem::accessibleInfo();
+    if (m_staffType) {
+        const String name = m_staffType->staffTypeName();
+        if (!name.isEmpty()) {
+            rez += u", " + name;
+        }
+    }
+    return rez;
+}
