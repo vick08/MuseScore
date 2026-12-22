@@ -1114,7 +1114,7 @@ String ChordRest::accessibleExtraInfo() const
             if (!score()->selectionFilter().canSelect(e)) {
                 continue;
             }
-            if (e->track() == track()) {
+            if (e->track() == track() || (e->systemFlag() && voice() == 0)) {
                 rez = String(u"%1 %2").arg(rez, e->screenReaderInfo());
             }
         }
@@ -1138,9 +1138,9 @@ String ChordRest::accessibleExtraInfo() const
                 if (s->tick2() == tick() && s->track2() == track()) {
                     rez += u" " + muse::mtrc("engraving", "End of %1").arg(s->screenReaderInfo());
                 }
-            } else if (s->staffIdx() == staffIdx()) {
+            } else if (s->staffIdx() == staffIdx() || (s->systemFlag() && voice() == 0)) {
                 bool start = s->tick() == tick();
-                bool end   = s->tick2() == tick() + ticks();
+                bool end   = (s->tick2() > tick() && s->tick2() <= tick() + ticks()) || (s->tick2() == tick() && s->tick() == tick());
                 if (start && end) {
                     rez += u" " + muse::mtrc("engraving", "Start and end of %1").arg(s->screenReaderInfo());
                 } else if (start) {

@@ -972,7 +972,7 @@ String Note::tpcUserName(const bool explicitAccidental, bool full) const
     }
 
     if (!concertPitch() && transposition()) {
-        String soundingPitch = engraving::tpcUserName(tpc1(), ppitch(), explicitAccidental);
+        String soundingPitch = engraving::tpcUserName(tpc1(), ppitch(), explicitAccidental, full);
         soundingPitch = muse::mtrc("global/pitchName", soundingPitch);
         return muse::mtrc("engraving", "%1 (sounding as %2%3)").arg(pitchName, soundingPitch, pitchOffset);
     }
@@ -3473,14 +3473,17 @@ String Note::screenReaderInfo() const
         pitchName = chord->noStem() ? muse::mtrc("engraving", "Beat slash") : muse::mtrc("engraving", "Rhythm slash");
     } else if (const Drumset* d = instrument->drumset(); d&& instrument->useDrumset()) {
         pitchName = d->translatedName(m_pitch);
-    } else if (const Staff* staff = this->staff(); staff&& staff->isTabStaff(tick)) {
-        pitchName = muse::mtrc("engraving", "%1; String: %2; Fret: %3")
-                    .arg(tpcUserName(true, true), String::number(string() + 1), String::number(fret()));
     } else {
-        pitchName = m_headGroup == NoteHeadGroup::HEAD_NORMAL
-                    ? tpcUserName(true, true)
-                    //: head as in note head. %1 is head type (circle, cross, etc.). %2 is pitch (e.g. Db4).
-                    : muse::mtrc("engraving", "%1 head %2").arg(translatedSubtypeUserName()).arg(tpcUserName(true));
+        if (const Staff* staff = this->staff(); staff&& staff->isTabStaff(tick)) {
+            pitchName = muse::mtrc("engraving", "%1; String: %2; Fret: %3")
+                        .arg(tpcUserName(true, true), String::number(string() + 1), String::number(fret()));
+        } else {
+            pitchName = m_headGroup == NoteHeadGroup::HEAD_NORMAL
+                        ? tpcUserName(true, true)
+                        //: head as in note head. %1 is head type (circle, cross, etc.). %2 is pitch (e.g. Db4).
+                        : muse::mtrc("engraving", "%1 head %2").arg(translatedSubtypeUserName()).arg(tpcUserName(true, true));
+        }
+
         if (chord->staffMove() < 0) {
             duration += u"; " + muse::mtrc("engraving", "Cross-staff above");
         } else if (chord->staffMove() > 0) {
@@ -3498,7 +3501,7 @@ String Note::screenReaderInfo() const
         }
     }
     return String(u"%1 %2 %3%4%5").arg(noteTypeUserName(), pitchName, duration, pitchOutOfRangeWarning,
-                                       (chord->isGrace() ? u"" : String(u"; %1").arg(voice)));
+                                       (chord->isGrace() || voice.isEmpty() ? u"" : String(u"; %1").arg(voice)));
 }
 
 //---------------------------------------------------------
@@ -3544,11 +3547,7 @@ String Note::accessibleExtraInfo() const
         }
     }
 
-    // only read extra information for top note of chord
-    // (it is reached directly on next/previous element)
-    if (this == chord()->upNote()) {
-        rez = String(u"%1 %2").arg(rez, chord()->accessibleExtraInfo());
-    }
+    rez = String(u"%1 %2").arg(rez, chord()->accessibleExtraInfo());
 
     return rez;
 }

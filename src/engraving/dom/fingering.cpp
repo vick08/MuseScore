@@ -127,6 +127,11 @@ String Fingering::accessibleInfo() const
     return String(u"%1: %2").arg(rez, plainText());
 }
 
+String Fingering::screenReaderInfo() const
+{
+    return accessibleInfo();
+}
+
 bool Fingering::isOnCrossBeamSide() const
 {
     Chord* chord = note() ? note()->chord() : nullptr;

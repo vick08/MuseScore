@@ -86,6 +86,7 @@ set(MODULE_TEST_SRC
     ${CMAKE_CURRENT_LIST_DIR}/remove_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/repeat_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/rhythmicgrouping_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/screenreaderinfo_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/selectionfilter_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/selectionrange_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/sharedpart_tests.cpp

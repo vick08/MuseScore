@@ -1335,20 +1335,35 @@ String Harmony::screenReaderInfo() const
 
 String Harmony::generateScreenReaderInfo() const
 {
+    auto formatExtensionAccidentals = [](const String& token) -> String {
+        String out;
+        for (size_t idx = 0; idx < token.size(); ++idx) {
+            const Char ch = token.at(idx);
+            const bool nextIsDigit = (idx + 1 < token.size() && token.at(idx + 1).isDigit());
+            const bool next2IsDigit = (idx + 2 < token.size() && token.at(idx + 2).isDigit());
+            if (ch == u'b' && idx + 1 < token.size() && token.at(idx + 1) == u'b' && next2IsDigit) {
+                out += muse::mtrc("engraving", "double flat") + u" ";
+                ++idx;
+            } else if (ch == u'#' && idx + 1 < token.size() && token.at(idx + 1) == u'#' && next2IsDigit) {
+                out += muse::mtrc("engraving", "double sharp") + u" ";
+                ++idx;
+            } else if (ch == u'b' && nextIsDigit) {
+                out += muse::mtrc("engraving", "flat") + u" ";
+            } else if (ch == u'#' && nextIsDigit) {
+                out += muse::mtrc("engraving", "sharp") + u" ";
+            } else {
+                out += ch;
+            }
+        }
+        return out;
+    };
+
     String rez;
     for (size_t i = 0; i < m_chords.size(); i++) {
         HarmonyInfo* info = m_chords.at(i);
-        if (!tpcIsValid(info->rootTpc())) {
-            continue;
-        }
-        if (i != 0) {
-            rez += u" | ";
-        }
-
-        switch (m_harmonyType) {
-        case HarmonyType::ROMAN: {
-            if (m_chords.empty()) {
-                return u"";
+        if (m_harmonyType == HarmonyType::ROMAN) {
+            if (!rez.isEmpty()) {
+                rez += u" | ";
             }
             String aux = info->textName();
             bool hasUpper = aux.contains(u'I') || aux.contains(u'V');
@@ -1366,33 +1381,60 @@ String Harmony::generateScreenReaderInfo() const
                 { u"ii", u"2" },
                 { u"i", u"1" },
             };
-            static const std::vector<std::pair<String, String> > symbolReplacements {
-                { u"bb", u"𝄫" },
-                { u"##", u"𝄪" },
-                { u"h", u"♮" },
-                { u"\\♮", u"h" }, // \h should be h, so need to correct replacing in the previous step
-                { u"#", u"♯" },
-                { u"\\♯", u"#" }, // \# should be #, so need to correct replacing in the previous step
-                { u"b", u"♭" },
-                { u"\\♭", u"b" }, // \b should be b, so need to correct replacing in the previous step
-                // TODO: use SMuFL glyphs and translate
-                //{ "o", ""},
-                //{ "0", ""},
-                //{ "\+", ""},
-                //{ "\^", ""},
-            };
             for (auto const& r : rnaReplacements) {
                 aux.replace(r.first, r.second);
             }
-            for (auto const& r : symbolReplacements) {
-                aux.replace(r.first, r.second);
-            }
-            // construct string one  character at a time
             for (size_t j = 0; j < aux.size(); ++j) {
-                rez = String(u"%1 %2").arg(rez).arg(aux.at(j));
+                const Char ch = aux.at(j);
+                if (ch == u'\\' && j + 1 < aux.size()) {
+                    ++j;
+                    rez += u' ' + String(aux.at(j));
+                } else if (ch == u'b' && j + 1 < aux.size() && aux.at(j + 1) == u'b') {
+                    ++j;
+                    rez += u' ' + muse::mtrc("engraving", "double flat");
+                } else if (ch == u'#' && j + 1 < aux.size() && aux.at(j + 1) == u'#') {
+                    ++j;
+                    rez += u' ' + muse::mtrc("engraving", "double sharp");
+                } else if (ch == u'h') {
+                    rez += u' ' + muse::mtrc("engraving", "natural");
+                } else if (ch == u'#') {
+                    rez += u' ' + muse::mtrc("engraving", "sharp");
+                } else if (ch == u'b') {
+                    rez += u' ' + muse::mtrc("engraving", "flat");
+                } else if (ch.isHighSurrogate() && j + 1 < aux.size()) {
+                    String pair;
+                    pair.append(ch);
+                    pair.append(aux.at(++j));
+                    rez += u' ' + pair;
+                } else {
+                    rez += u' ' + String(ch);
+                }
             }
+            continue;
         }
-            return rez;
+
+        if (!tpcIsValid(info->rootTpc())) {
+            if (!tpcIsValid(info->bassTpc())) {
+                if (!info->textName().isEmpty()) {
+                    if (!rez.isEmpty()) {
+                        rez += u" | ";
+                    }
+                    rez += info->textName();
+                }
+            } else {
+                if (!rez.isEmpty()) {
+                    rez += u" | ";
+                }
+                rez += u"/ " + tpc2name(info->bassTpc(), NoteSpellingType::STANDARD, NoteCaseType::AUTO, true, true);
+            }
+            continue;
+        }
+
+        if (!rez.isEmpty()) {
+            rez += u" | ";
+        }
+
+        switch (m_harmonyType) {
         case HarmonyType::NASHVILLE: {
             const Staff* st = staff();
             Key key = st ? st->key(tick()) : Key::INVALID;
@@ -1401,27 +1443,22 @@ String Harmony::generateScreenReaderInfo() const
         }
         case HarmonyType::STANDARD:
         default:
-            rez = String(u"%1 %2").arg(rez, tpc2name(info->rootTpc(), NoteSpellingType::STANDARD, NoteCaseType::AUTO, true));
+            rez = String(u"%1 %2").arg(rez, tpc2name(info->rootTpc(), NoteSpellingType::STANDARD, NoteCaseType::AUTO, true, true));
         }
 
         if (!info->textName().isEmpty()) {
-            String aux = info->getParsedChord()->handle();
-            aux = aux.replace(u"#", u"♯").replace(u"<", u"");
+            String aux = info->getParsedChord() ? info->getParsedChord()->handle() : info->textName();
+            aux = aux.replace(u"<", u"");
             String extension;
 
             for (String s : aux.split(u'>', muse::SkipEmptyParts)) {
-                if (!s.contains(u"blues")) {
-                    s.replace(u"b", u"♭");
-                }
-                extension += s + u' ';
+                extension += formatExtensionAccidentals(s) + u' ';
             }
             rez = String(u"%1 %2").arg(rez, extension);
-        } else {
-            rez = String(u"%1 %2").arg(rez, info->textName());
         }
 
         if (tpcIsValid(info->bassTpc())) {
-            rez = String(u"%1 / %2").arg(rez, tpc2name(info->bassTpc(), NoteSpellingType::STANDARD, NoteCaseType::AUTO, true));
+            rez = String(u"%1 / %2").arg(rez, tpc2name(info->bassTpc(), NoteSpellingType::STANDARD, NoteCaseType::AUTO, true, true));
         }
     }
 

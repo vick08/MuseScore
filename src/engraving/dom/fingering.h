@@ -55,6 +55,7 @@ public:
     PropertyValue propertyDefault(Pid id) const override;
 
     String accessibleInfo() const override;
+    String screenReaderInfo() const override;
 
     bool isOnCrossBeamSide() const;
 
