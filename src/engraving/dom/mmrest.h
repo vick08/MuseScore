@@ -56,6 +56,9 @@ public:
 
     bool isOldStyle() const;
 
+    String accessibleInfo() const override;
+    String screenReaderInfo() const override;
+
     struct LayoutData : public Rest::LayoutData {
         int number = 0;                     // number of measures represented
         double yNumberPos = 0.0;

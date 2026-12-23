@@ -72,6 +72,7 @@ set(MODULE_TEST_SRC
     ${CMAKE_CURRENT_LIST_DIR}/midi/midirenderer_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/midi/midirenderer_bend_tests.cpp
     #${CMAKE_CURRENT_LIST_DIR}/midimapping_tests.cpp doesn't compile and needs actualization
+    ${CMAKE_CURRENT_LIST_DIR}/mmrest_accessibleinfo_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/note_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/noteinput_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/noteinputmeasurerepeat_tests.cpp
