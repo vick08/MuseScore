@@ -290,3 +290,18 @@ jobs:
       with:
         name: ${{ env.UPLOAD_ARTIFACT_NAME }}
         path: ./build.artifacts/
+
+    - name: Package fallback .app zip on failure
+      if: failure()
+      run: |
+        if [ -d applebuild/mscore.app ]; then
+          mkdir -p build.artifacts/fallback
+          ditto -c -k --keepParent applebuild/mscore.app build.artifacts/fallback/MuseScore-Studio-macOS-arm64-app.zip
+        fi
+    - name: Upload fallback .app on failure
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ env.UPLOAD_ARTIFACT_NAME }}_app_fallback
+        path: ./build.artifacts/fallback/
+        if-no-files-found: ignore

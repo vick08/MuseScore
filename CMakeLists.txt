@@ -153,7 +153,7 @@ option(MUE_BUILD_PROJECT_MODULE "Build project module" ON)
 option(MUE_BUILD_PROJECT_QML "Build project QML" ${MUE_BUILD_PROJECT_MODULE})
 option(MUE_BUILD_PROJECT_TESTS "Build project tests" ${MUE_BUILD_PROJECT_MODULE})
 
-option(MUE_BUILD_MACOS_INTEGRATION "Build macOS integration module" ON)
+option(MUE_BUILD_MACOS_INTEGRATION "Build macOS integration module" OFF)
 
 # === Setup ===
 option(MUE_DOWNLOAD_SOUNDFONT "Download the latest soundfont version as part of the build process" ON)

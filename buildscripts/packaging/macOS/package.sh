@@ -117,10 +117,14 @@ else
     # alternative is leaving behind binaries that macOS refuses to load.
     sign_args=("-codesign=-")
 fi
+appex_args=()
+if [ -d "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex" ]; then
+    appex_args=(-executable="${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/MuseScoreQuickLookPreviewExtension")
+fi
 macdeployqt ${APP_PATH} \
     -verbose=2 \
     -qmldir=. \
-    -executable="${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/MuseScoreQuickLookPreviewExtension" \
+    "${appex_args[@]}" \
     "${sign_args[@]}"
 
 echo "otool -L post-macdeployqt"
@@ -141,8 +145,10 @@ sed -i '' 's:Resources/qml:Resources/qml_mu:g' ${APP_PATH}/Contents/Resources/qt
 if $DO_SIGN; then
     # Re-sign appex to ensure proper entitlements
     echo "Re-sign appex"
-    sign_code "src/macos_integration/entitlements-distribution.plist" \
-        "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+    if [ -d "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex" ]; then
+        sign_code "src/macos_integration/entitlements-distribution.plist" \
+            "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+    fi
 
     # Sign the bundled dylibs that are loaded at runtime and therefore
     # invisible to macdeployqt's dependency walk (e.g. libsndfile, vorbis)
@@ -198,11 +204,13 @@ else
         -exec codesign --force -s - {} +
 
     # The same flags CMake signs the extension with at build time.
-    codesign --force \
-        --options runtime \
-        --entitlements "src/macos_integration/entitlements.plist" \
-        -s - \
-        "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+    if [ -d "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex" ]; then
+        codesign --force \
+            --options runtime \
+            --entitlements "src/macos_integration/entitlements.plist" \
+            -s - \
+            "${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+    fi
 
     codesign --force -s - "${APP_PATH}"
 
@@ -220,11 +228,11 @@ COMPRESSED_DMG_NAME="${VOL_NAME}.dmg"
 rm -f "applebuild/${COMPRESSED_DMG_NAME}"
 
 # Tip: increase the size if error on copy
-diskutil image create blank --size 800m --fs APFS --volumeName "${VOL_NAME}" "applebuild/${DMG_NAME}"
+hdiutil create -size 800m -fs APFS -volname "${VOL_NAME}" "applebuild/${DMG_NAME}"
 
 # Mount the disk image
 VOLUME="/Volumes/${VOL_NAME}"
-ATTACH_OUTPUT=$(diskutil image attach "applebuild/${DMG_NAME}" --mountPoint "${VOLUME}")
+ATTACH_OUTPUT=$(hdiutil attach "applebuild/${DMG_NAME}" -mountpoint "${VOLUME}")
 echo "${ATTACH_OUTPUT}"
 DEV=$(echo "${ATTACH_OUTPUT}" | head -n1 | awk '{print $1}')
 
@@ -278,7 +286,7 @@ echo "Unmount"
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     # Detach by device: a failed eject can leave the image attached with the
     # mountpoint already gone
-    if diskutil eject "${DEV}"; then
+    if hdiutil detach "${DEV}"; then
         break
     fi
     if ! hdiutil info | grep -qE "^${DEV}(s[0-9]+)?[[:space:]]"; then
@@ -294,7 +302,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
 done
 
 # Convert the disk image to read-only
-diskutil image create from --format ULFO "applebuild/${DMG_NAME}" "applebuild/${COMPRESSED_DMG_NAME}"
+hdiutil convert "applebuild/${DMG_NAME}" -format ULFO -o "applebuild/${COMPRESSED_DMG_NAME}"
 
 if $DO_SIGN; then
     echo "Codesign DMG"
@@ -320,12 +328,12 @@ if $DO_SIGN; then
         # inside the sealed DMG.
         echo "Check the Gatekeeper policy"
         MOUNT_POINT="$(mktemp -d)"
-        diskutil image attach "applebuild/${COMPRESSED_DMG_NAME}" \
-            --mountPoint "$MOUNT_POINT" --nobrowse --readOnly
+        hdiutil attach "applebuild/${COMPRESSED_DMG_NAME}" \
+            -mountpoint "$MOUNT_POINT" -nobrowse -readonly
         MOUNTED_APP="$(ls -d "$MOUNT_POINT"/*.app)"
         syspolicy_status=0
         xcrun syspolicy_check distribution "$MOUNTED_APP" || syspolicy_status=$?
-        diskutil eject "$MOUNT_POINT"
+        hdiutil detach "$MOUNT_POINT"
         rmdir "$MOUNT_POINT" || true
         if [ $syspolicy_status -ne 0 ]; then
             echo "syspolicy_check failed"
