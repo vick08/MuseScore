@@ -197,13 +197,14 @@ StyledFlickable {
 
                     RadioButtonGroup {
                         model: [
-                            { iconCode: IconCode.ALIGN_LEFT, value: 0 },
-                            { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, value: 2 },
-                            { iconCode: IconCode.ALIGN_RIGHT, value: 1 }
+                            { iconCode: IconCode.ALIGN_LEFT, accessibleName: qsTrc("notation/editstyle/voltas", "Align left"), value: 0 },
+                            { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, accessibleName: qsTrc("notation/editstyle/voltas", "Align center"), value: 2 },
+                            { iconCode: IconCode.ALIGN_RIGHT, accessibleName: qsTrc("notation/editstyle/voltas", "Align right"), value: 1 }
                         ]
 
                         delegate: FlatRadioButton {
                             required iconCode
+                            required property string accessibleName
                             required property int value
 
                             width: ui.theme.defaultButtonSize
@@ -211,6 +212,7 @@ StyledFlickable {
 
                             transparent: true
                             iconFontSize: 16
+                            navigation.accessible.name: accessibleName
 
                             checked: barNumbersModel.measureNumberHPlacement.value === value
                             onToggled: barNumbersModel.measureNumberHPlacement.value = value
@@ -292,7 +294,8 @@ StyledFlickable {
                         }
 
                         StyledXYControllerWithReset {
-                            styleItem: barNumbersModel.measureNumberPosAbove
+                            accessibleNamePrefix: qsTrc("notation/editstyle/voltas", "Offset when above staff")
+                        styleItem: barNumbersModel.measureNumberPosAbove
                         }
                     }
 
@@ -307,7 +310,8 @@ StyledFlickable {
                         }
 
                         StyledXYControllerWithReset {
-                            styleItem: barNumbersModel.measureNumberPosBelow
+                            accessibleNamePrefix: qsTrc("notation/editstyle/voltas", "Offset when below staff")
+                        styleItem: barNumbersModel.measureNumberPosBelow
                         }
                     }
 
@@ -427,13 +431,14 @@ StyledFlickable {
 
                     RadioButtonGroup {
                         model: [
-                            { iconCode: IconCode.ALIGN_LEFT, value: 0 },
-                            { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, value: 2 },
-                            { iconCode: IconCode.ALIGN_RIGHT, value: 1 }
+                            { iconCode: IconCode.ALIGN_LEFT, accessibleName: qsTrc("notation/editstyle/voltas", "Align left"), value: 0 },
+                            { iconCode: IconCode.ALIGN_HORIZONTAL_CENTER, accessibleName: qsTrc("notation/editstyle/voltas", "Align center"), value: 2 },
+                            { iconCode: IconCode.ALIGN_RIGHT, accessibleName: qsTrc("notation/editstyle/voltas", "Align right"), value: 1 }
                         ]
 
                         delegate: FlatRadioButton {
                             required iconCode
+                            required property string accessibleName
                             required property int value
 
                             width: ui.theme.defaultButtonSize
@@ -441,6 +446,7 @@ StyledFlickable {
 
                             transparent: true
                             iconFontSize: 16
+                            navigation.accessible.name: accessibleName
 
                             checked: barNumbersModel.mmRestRangeHPlacement.value === value
                             onToggled: barNumbersModel.mmRestRangeHPlacement.value = value
@@ -488,6 +494,7 @@ StyledFlickable {
                     }
 
                     StyledXYControllerWithReset {
+                        accessibleNamePrefix: qsTrc("notation/editstyle/voltas", "Multimeasure rest range offset")
                         styleItem: barNumbersModel.mmRestRangeVPlacement.value === 0
                                    ? barNumbersModel.mmRestRangePosAbove
                                    : barNumbersModel.mmRestRangePosBelow

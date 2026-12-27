@@ -29,6 +29,7 @@ FlatButton {
     required property StyleItem styleItem
 
     icon: IconCode.UNDO
+    toolTipTitle: qsTrc("notation", "Reset to default")
     enabled: !styleItem.isDefault
     onClicked: styleItem.value = styleItem.defaultValue
 }

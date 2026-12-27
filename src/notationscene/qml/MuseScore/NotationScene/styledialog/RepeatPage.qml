@@ -126,6 +126,7 @@ Rectangle {
 
                             FlatButton {
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: !measureRepeatModel.mrNumberEveryXMeasures.isDefault
                                 onClicked: measureRepeatModel.mrNumberEveryXMeasures.value = measureRepeatModel.mrNumberEveryXMeasures.defaultValue
                             }

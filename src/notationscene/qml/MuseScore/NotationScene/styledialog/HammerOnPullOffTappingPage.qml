@@ -269,18 +269,20 @@ StyledFlickable {
                             orientation: ListView.Horizontal
 
                             model: [
-                                {iconCode: IconCode.TAPPING_ENCIRCLED_T, value: 1 },
-                                {iconCode: IconCode.TAPPING_DOT, value: 0 },
+                                {iconCode: IconCode.TAPPING_ENCIRCLED_T, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Encircled T"), value: 1 },
+                                {iconCode: IconCode.TAPPING_DOT, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Dot"), value: 0 },
                             ]
 
                             delegate: FlatRadioButton {
                                 required iconCode
+                                required property string accessibleName
                                 required property int value
 
                                 width: 40
                                 height: 30
 
                                 checked: hopoPage.lhTappingSymbolNormalStave.value === value
+                                navigation.accessible.name: accessibleName
                                 onToggled: hopoPage.lhTappingSymbolNormalStave.value = value
                             }
                         }
@@ -362,18 +364,20 @@ StyledFlickable {
                             orientation: ListView.Horizontal
 
                             model: [
-                                {iconCode: IconCode.TAPPING_ENCIRCLED_T, value: 1 },
-                                {iconCode: IconCode.TAPPING_DOT, value: 0 },
+                                {iconCode: IconCode.TAPPING_ENCIRCLED_T, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Encircled T"), value: 1 },
+                                {iconCode: IconCode.TAPPING_DOT, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Dot"), value: 0 },
                             ]
 
                             delegate: FlatRadioButton {
                                 required iconCode
+                                required property string accessibleName
                                 required property int value
 
                                 width: 40
                                 height: 30
 
                                 checked: hopoPage.lhTappingSymbolTab.value === value
+                                navigation.accessible.name: accessibleName
                                 onToggled: hopoPage.lhTappingSymbolTab.value = value
                             }
                         }
@@ -409,18 +413,20 @@ StyledFlickable {
                         orientation: ListView.Horizontal
 
                         model: [
-                            {iconCode: IconCode.TAPPING_PLUS, value: 1},
-                            {iconCode: IconCode.TAPPING_T, value: 0},
+                            {iconCode: IconCode.TAPPING_PLUS, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Plus"), value: 1},
+                            {iconCode: IconCode.TAPPING_T, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "T"), value: 0},
                         ]
 
                         delegate: FlatRadioButton {
                             required iconCode
+                            required property string accessibleName
                             required property int value
 
                             height: 30
                             width: 40
 
                             checked: hopoPage.rhTappingSymbolNormalStave.value === value
+                            navigation.accessible.name: accessibleName
                             onToggled: hopoPage.rhTappingSymbolNormalStave.value = value
                         }
                     }
@@ -437,18 +443,20 @@ StyledFlickable {
                         orientation: ListView.Horizontal
 
                         model: [
-                            {iconCode: IconCode.TAPPING_PLUS, value: 1},
-                            {iconCode: IconCode.TAPPING_T, value: 0},
+                            {iconCode: IconCode.TAPPING_PLUS, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "Plus"), value: 1},
+                            {iconCode: IconCode.TAPPING_T, accessibleName: qsTrc("notation/editstyle/hammeronpulloff", "T"), value: 0},
                         ]
 
                         delegate: FlatRadioButton {
                             required iconCode
+                            required property string accessibleName
                             required property int value
 
                             height: 30
                             width: 40
 
                             checked: hopoPage.rhTappingSymbolTab.value === value
+                            navigation.accessible.name: accessibleName
                             onToggled: hopoPage.rhTappingSymbolTab.value = value
                         }
                     }

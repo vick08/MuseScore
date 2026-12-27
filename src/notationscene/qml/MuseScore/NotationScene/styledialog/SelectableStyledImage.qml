@@ -38,13 +38,29 @@ Column {
     property alias text: label.text
 
     required property bool checked
+    property alias navigation: navCtrl
     signal clicked()
+
+    NavigationControl {
+        id: navCtrl
+        name: root.objectName !== "" ? root.objectName : "SelectableStyledImage"
+        enabled: root.enabled && root.visible
+
+        accessible.role: MUAccessible.RadioButton
+        accessible.name: root.text
+        accessible.checked: root.checked
+        accessible.visualItem: root
+
+        onTriggered: root.clicked()
+    }
 
     StyledImage {
         id: image
 
         border.width: root.checked ? 2 : 1
         border.color: root.checked ? ui.theme.accentColor : ui.theme.strokeColor
+
+        NavigationFocusBorder { navigationCtrl: navCtrl }
 
         MouseArea {
             id: mouseArea

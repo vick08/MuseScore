@@ -133,8 +133,8 @@ StyledFlickable {
                             hasReset: false
                             RadioButtonGroup {
                                 model: [
-                                    { iconCode: IconCode.GUITAR_BEND_STYLE_1, text: "", value: false },
-                                    { iconCode: IconCode.GUITAR_BEND_STYLE_FULL, text: "", value: true }
+                                    { iconCode: IconCode.GUITAR_BEND_STYLE_1, text: "", accessibleName: qsTrc("notation/editstyle/bends", "1"), value: false },
+                                    { iconCode: IconCode.GUITAR_BEND_STYLE_FULL, text: "", accessibleName: qsTrc("notation/editstyle/bends", "Full"), value: true }
                                 ]
 
                                 delegate: FlatRadioButton {
@@ -145,6 +145,7 @@ StyledFlickable {
                                     iconFontSize: 28
 
                                     checked: modelData.value === bendsModel.guitarBendUseFull.value
+                                    navigation.accessible.name: modelData.accessibleName
 
                                     onToggled: {
                                         bendsModel.guitarBendUseFull.value = modelData.value

@@ -48,6 +48,7 @@ StyleControlRowWithReset {
         step: root.inPercentage ? 1 : root.step
         decimals: root.inPercentage ? 0 : 2
         measureUnitsSymbol: root.inPercentage ? '%' : root.suffix
+        navigation.accessible.name: root.label
 
         onValueEdited: function(newValue) {
             root.styleItem.value = root.inPercentage ? newValue / 100 : newValue

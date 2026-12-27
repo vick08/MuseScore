@@ -149,6 +149,7 @@ StyledFlickable {
 
                     FlatButton {
                         icon: IconCode.OPEN_FILE
+                        toolTipTitle: qsTrc("notation/editstyle/chordsymbols", "Choose chord description file")
                         onClicked: chordSymbolsModel.selectChordDescriptionFile()
                     }
                 }
@@ -203,6 +204,7 @@ StyledFlickable {
                         FlatButton {
                             Layout.alignment: Qt.AlignVCenter
                             icon: IconCode.UNDO
+                            toolTipTitle: qsTrc("notation", "Reset to default")
                             enabled: !chordSymbolsModel.chordSymbolSpelling.isDefault
                             onClicked: chordSymbolsModel.chordSymbolSpelling.value = chordSymbolsModel.chordSymbolSpelling.defaultValue
                         }
@@ -228,6 +230,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: root.isResetEnabled(root.capitalizationStyles)
                                 onClicked: root.resetStyles(root.capitalizationStyles)
                             }
@@ -303,6 +306,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: root.isResetEnabled(root.extensionStyles)
                                 onClicked: root.resetStyles(root.extensionStyles)
                             }
@@ -379,6 +383,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: root.isResetEnabled(root.modifierStyles)
                                 onClicked: root.resetStyles(root.modifierStyles)
                             }
@@ -488,6 +493,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: root.isResetEnabled(root.bassStyles)
                                 onClicked: root.resetStyles(root.bassStyles)
                             }
@@ -565,6 +571,7 @@ StyledFlickable {
                             FlatButton {
                                 Layout.alignment: Qt.AlignTop | Qt.AlignRight
                                 icon: IconCode.UNDO
+                                toolTipTitle: qsTrc("notation", "Reset to default")
                                 enabled: root.isResetEnabled(root.polychordStyles)
                                 onClicked: root.resetStyles(root.polychordStyles)
                             }
@@ -630,6 +637,7 @@ StyledFlickable {
                     FlatButton {
                         Layout.alignment: Qt.AlignTop | Qt.AlignRight
                         icon: IconCode.UNDO
+                        toolTipTitle: qsTrc("notation", "Reset to default")
                         enabled: root.isResetEnabled(root.alignmentStyles)
                         onClicked: root.resetStyles(root.alignmentStyles)
                     }
@@ -714,6 +722,7 @@ StyledFlickable {
                     FlatButton {
                         Layout.alignment: Qt.AlignTop | Qt.AlignRight
                         icon: IconCode.UNDO
+                        toolTipTitle: qsTrc("notation", "Reset to default")
                         enabled: root.isResetEnabled(root.positioningStyles)
                         onClicked: root.resetStyles(root.positioningStyles)
                     }
@@ -817,6 +826,7 @@ StyledFlickable {
                         id: resetPlaybackStylesButton
                         anchors.right: parent.right
                         icon: IconCode.UNDO
+                        toolTipTitle: qsTrc("notation", "Reset to default")
                         enabled: root.isResetEnabled(root.playbackStyles)
                         onClicked: root.resetStyles(root.playbackStyles)
                     }
@@ -896,6 +906,7 @@ StyledFlickable {
                     FlatButton {
                         Layout.alignment: Qt.AlignTop | Qt.AlignRight
                         icon: IconCode.UNDO
+                        toolTipTitle: qsTrc("notation", "Reset to default")
                         enabled: root.isResetEnabled(root.capoStyles)
                         onClicked: root.resetStyles(root.capoStyles)
                     }
