@@ -73,6 +73,11 @@ ColumnLayout {
         return item ? item.icon : IconCode.NONE;
     }
 
+    function getHookTitle(possibleHooks, selectedHook) {
+        var item = possibleHooks ? possibleHooks.find(obj => obj.id === Number(selectedHook)) : null;
+        return item ? item.title : "";
+    }
+
     Loader {
         id: hooksRowLoader
         active: root.startHookSectionIsUseful || root.endHookSectionIsUseful
@@ -135,6 +140,7 @@ ColumnLayout {
 
                         navigation.panel: root.navigationPanel
                         navigation.row: startHookSection.navigationRowStart + 1
+                        navigation.accessible.name: startHookSection.titleText + " " + root.getHookTitle(root.possibleStartHookTypes, root.startHookType?.value)
 
                         mouseArea.acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: startHooksMenu.toggleOpened(startHooksMenu.model)
@@ -209,6 +215,7 @@ ColumnLayout {
 
                         navigation.panel: root.navigationPanel
                         navigation.row: endHookSection.navigationRowStart + 1
+                        navigation.accessible.name: endHookSection.titleText + " " + root.getHookTitle(root.possibleEndHookTypes, root.endHookType?.value)
 
                         mouseArea.acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: endHooksMenu.toggleOpened(endHooksMenu.model)

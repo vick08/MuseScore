@@ -130,6 +130,7 @@ StyledPopupView {
                 id: prevButton
                 width: height
                 icon: IconCode.ARROW_LEFT
+                toolTipTitle: qsTrc("palette", "Previous palette")
                 transparent: true
                 enabled: prevIndex && prevIndex.valid
 
@@ -165,6 +166,7 @@ StyledPopupView {
 
             FlatButton {
                 icon: IconCode.ARROW_RIGHT
+                toolTipTitle: qsTrc("palette", "Next palette")
                 transparent: true
 
                 Layout.alignment: Qt.AlignRight
@@ -269,7 +271,7 @@ StyledPopupView {
                         enabled: customPaletteSelectionModel.hasSelection
                         transparent: true
 
-                        toolTipTitle: text
+                        toolTipTitle: qsTrc("palette", "Delete")
 
                         navigation.panel: root.navigationPanel
                         navigation.name: "deleteButton"

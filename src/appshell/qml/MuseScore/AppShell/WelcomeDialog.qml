@@ -112,7 +112,7 @@ StyledDialogView {
 
                     navigation.panel: arrowButtonsPanel
                     navigation.column: 0
-                    navigation.accessible.description: qsTrc("appshell/welcome", "Previous item")
+                    navigation.accessible.name: qsTrc("appshell/welcome", "Previous item")
 
                     onClicked: {
                         model.prevItem()
@@ -162,7 +162,7 @@ StyledDialogView {
 
                     navigation.panel: arrowButtonsPanel
                     navigation.column: 1
-                    navigation.accessible.description: qsTrc("appshell/welcome", "Next item")
+                    navigation.accessible.name: qsTrc("appshell/welcome", "Next item")
 
                     onClicked: {
                         model.nextItem()

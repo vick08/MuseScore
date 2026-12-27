@@ -41,6 +41,7 @@ StyledPopupView {
         section: root.navigationSection
         order: 1
         direction: NavigationPanel.Vertical
+        accessible.name: qsTrc("layoutpanel/staffsettingspopup", "Staff settings")
     }
 
     function load(staff) {
@@ -49,7 +50,7 @@ StyledPopupView {
 
     onOpened: {
         if (root.needActiveFirstItem) {
-            staffTypesDropdown.navigation.requestActive()
+            longNameField.navigation.requestActive()
         }
     }
 
@@ -70,13 +71,19 @@ StyledPopupView {
             spacing: 8
 
             StyledTextLabel {
+                id: longNameLabel
                 width: parent.width
                 text: qsTrc("layoutpanel/instrumentsettingspopup", "Staff label")
                 horizontalAlignment: Text.AlignLeft
             }
 
             TextInputField {
+                id: longNameField
                 currentText: settingsModel.longName
+
+                navigation.panel: root.navigationPanel
+                navigation.row: 1
+                navigation.accessible.name: longNameLabel.text + " " + currentText
 
                 onTextEditingFinished: function(newTextValue) {
                     settingsModel.longName = newTextValue
@@ -89,13 +96,19 @@ StyledPopupView {
             spacing: 8
 
             StyledTextLabel {
+                id: shortNameLabel
                 width: parent.width
-                text: ("layoutpanel/instrumentsettingspopup", "Abbreviated staff label")
+                text: qsTrc("layoutpanel/instrumentsettingspopup", "Abbreviated staff label")
                 horizontalAlignment: Text.AlignLeft
             }
 
             TextInputField {
+                id: shortNameField
                 currentText: settingsModel.shortName
+
+                navigation.panel: root.navigationPanel
+                navigation.row: 2
+                navigation.accessible.name: shortNameLabel.text + " " + currentText
 
                 onTextEditingFinished: function(newTextValue) {
                     settingsModel.shortName = newTextValue
@@ -123,8 +136,8 @@ StyledPopupView {
                 width: parent.width
 
                 navigation.panel: root.navigationPanel
-                navigation.row: 1
-                navigation.accessible.name: typeLabel.text + " " + currentValue
+                navigation.row: 3
+                navigation.accessible.name: typeLabel.text + " " + currentText
 
                 currentIndex: staffTypesDropdown.indexOfValue(settingsModel.staffType)
                 model: settingsModel.allStaffTypes
@@ -145,6 +158,7 @@ StyledPopupView {
             spacing: 8
 
             StyledTextLabel {
+                id: voicesLabel
                 visible: !settingsModel.isMainScore
                 text: qsTrc("layoutpanel/staffsettingspopup", "Voices visible in the score")
             }
@@ -170,7 +184,8 @@ StyledPopupView {
                         objectName: "Voice" + title + "CheckBox"
 
                         navigation.panel: root.navigationPanel
-                        navigation.row: index + 2 //! NOTE after staffTypesDropdown
+                        navigation.row: index + 4 //! NOTE after staffTypesDropdown
+                        navigation.accessible.name: voicesLabel.text + " " + title
 
                         text: title
                         checked: isVoiceVisible

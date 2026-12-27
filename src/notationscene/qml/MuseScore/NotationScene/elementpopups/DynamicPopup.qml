@@ -49,6 +49,8 @@ AbstractElementPopup {
             onNavigationEvent: function(event) {
                 if (event.type === NavigationEvent.Escape) {
                     root.close()
+                } else if (event.type === NavigationEvent.AboutActive && dynamicRepeater.count > 0) {
+                    event.setData("controlIndex", [0, 1])
                 }
             }
         }
@@ -74,7 +76,10 @@ AbstractElementPopup {
         }
 
         function requestNavigationActive(index) {
-            (dynamicRepeater.itemAt(index) as FlatButton).navigation.requestActive()
+            const item = dynamicRepeater.itemAt(index) as FlatButton
+            if (item) {
+                item.navigation.requestActive()
+            }
         }
 
         FlatButton {
@@ -82,6 +87,16 @@ AbstractElementPopup {
 
             implicitWidth: 16
             transparent: true
+            toolTipTitle: qsTrc("notation", "Previous page")
+
+            navigation.panel: dynamicsNavPanel
+            navigation.order: 0
+            navigation.onNavigationEvent: function(event) {
+                if (event.type === NavigationEvent.Left || event.type === NavigationEvent.Up) {
+                    content.goToPreviousPage()
+                    event.accepted = true
+                }
+            }
 
             contentItem: StyledIconLabel {
                 id: leftArrowLabel
@@ -118,12 +133,11 @@ AbstractElementPopup {
                                 modelData.type === DynamicPopupModel.Diminuendo ? dimHairpinComp : null
 
                 navigation.panel: dynamicsNavPanel
-                navigation.order: index
+                navigation.order: index + 1
                 accessible.name: modelData.accessibleName
                 navigation.onNavigationEvent: function(event) {
                     switch (event.type) {
-                    case NavigationEvent.Up:
-                    case NavigationEvent.Left: {
+                    case NavigationEvent.Up: {
                         if (index == 0) {
                             content.goToPreviousPage()
 
@@ -133,7 +147,6 @@ AbstractElementPopup {
                         break
                     }
 
-                    case NavigationEvent.Right:
                     case NavigationEvent.Down: {
                         if (index == dynamicRepeater.count - 1) {
                             content.goToNextPage()
@@ -232,6 +245,16 @@ AbstractElementPopup {
 
             implicitWidth: 16
             transparent: true
+            toolTipTitle: qsTrc("notation", "Next page")
+
+            navigation.panel: dynamicsNavPanel
+            navigation.order: dynamicRepeater.count + 1
+            navigation.onNavigationEvent: function(event) {
+                if (event.type === NavigationEvent.Right || event.type === NavigationEvent.Down) {
+                    content.goToNextPage()
+                    event.accepted = true
+                }
+            }
 
             contentItem: StyledIconLabel {
                 id: rightArrowLabel

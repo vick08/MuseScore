@@ -110,7 +110,7 @@ Item {
         z: 1000
 
         icon: IconCode.DELETE_TANK
-        toolTipTitle: deleteButton.text
+        toolTipTitle: qsTrc("palette", "Hide selected elements")
         visible: root.hidePaletteElementVisible && root.editingEnabled
         transparent: true
 

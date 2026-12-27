@@ -41,11 +41,13 @@ Row {
         id: minimizeButton
 
         icon: IconCode.APP_MINIMIZE
+        toolTipTitle: qsTrc("appshell", "Minimize")
         transparent: true
         drawFocusBorderInsideRect: true
 
         backgroundItem: AppButtonBackground {
             mouseArea: minimizeButton.mouseArea
+            navigationCtrl: minimizeButton.navigation
         }
 
         onClicked: {
@@ -57,11 +59,13 @@ Row {
         id: maximizeButton
 
         icon: !root.windowIsMiximized ? IconCode.APP_MAXIMIZE : IconCode.APP_UNMAXIMIZE
+        toolTipTitle: root.windowIsMiximized ? qsTrc("appshell", "Restore") : qsTrc("appshell", "Maximize")
         transparent: true
         drawFocusBorderInsideRect: true
 
         backgroundItem: AppButtonBackground {
             mouseArea: maximizeButton.mouseArea
+            navigationCtrl: maximizeButton.navigation
         }
 
         onClicked: {
@@ -73,11 +77,13 @@ Row {
         id: closeButton
 
         icon: IconCode.APP_CLOSE
+        toolTipTitle: qsTrc("global", "Close")
         transparent: true
         drawFocusBorderInsideRect: true
 
         backgroundItem: AppButtonBackground {
             mouseArea: closeButton.mouseArea
+            navigationCtrl: closeButton.navigation
         }
 
         onClicked: {

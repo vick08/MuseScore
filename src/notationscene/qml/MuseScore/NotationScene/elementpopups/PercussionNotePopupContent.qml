@@ -55,6 +55,7 @@ Row {
             width: 16
 
             icon: IconCode.CHEVRON_LEFT
+            toolTipTitle: qsTrc("notation/percussion", "Previous percussion note")
 
             onClicked: {
                 contentModel.prevDrumNote()
@@ -68,6 +69,7 @@ Row {
             width: 16
 
             icon: IconCode.CHEVRON_RIGHT
+            toolTipTitle: qsTrc("notation/percussion", "Next percussion note")
 
             onClicked: {
                 contentModel.nextDrumNote()
