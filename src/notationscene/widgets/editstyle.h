@@ -42,6 +42,8 @@
 class QQuickView;
 
 namespace mu::notation {
+class StyleQmlNavigationBridge;
+
 class EditStyle : public muse::ui::WidgetDialog, private Ui::EditStyleBase
 {
     Q_OBJECT
@@ -161,7 +163,11 @@ private slots:
     void updateParenthesisIndicatingTiesGroupState();
 
 private:
+    void updateTogglePagelistAccessibleName();
+    QString resolveQmlPanelName(QWidget* parent) const;
+
     QString m_currentPageCode;
     QString m_currentSubPageCode;
+    StyleQmlNavigationBridge* m_qmlNavBridge = nullptr;
 };
 }

@@ -55,6 +55,8 @@ target_sources(notationscene PRIVATE
     selectnotedialog.h
     stafftextpropertiesdialog.cpp
     stafftextpropertiesdialog.h
+    styleqmlnavigationbridge.cpp
+    styleqmlnavigationbridge.h
     timeline.cpp
     timeline.h
     transposedialog.cpp

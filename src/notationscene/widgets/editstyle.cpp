@@ -38,6 +38,7 @@
 #include "colorlabel.h"
 #include "fontStyleSelect.h"
 #include "offsetSelect.h"
+#include "styleqmlnavigationbridge.h"
 
 #include "engraving/dom/figuredbass.h"
 #include "engraving/dom/masterscore.h"
@@ -258,6 +259,9 @@ void EditStyle::classBegin()
 
     buttonApplyToAllParts = buttonBox->addButton(muse::qtrc("notation/editstyle", "Apply to all parts"), QDialogButtonBox::ApplyRole);
     WidgetUtils::setWidgetIcon(buttonTogglePagelist, IconCode::Code::ARROW_RIGHT);
+    updateTogglePagelistAccessibleName();
+
+    m_qmlNavBridge = new StyleQmlNavigationBridge(this, uiEngine()->qmlEngine(), iocContext());
 
     // ====================================================
     // Button Groups
@@ -1388,6 +1392,9 @@ void EditStyle::showEvent(QShowEvent* ev)
 
 void EditStyle::hideEvent(QHideEvent* ev)
 {
+    if (m_qmlNavBridge) {
+        m_qmlNavBridge->deactivate();
+    }
     WidgetStateStore::saveGeometry(this);
     QWidget::hideEvent(ev);
 }
@@ -1464,6 +1471,8 @@ void EditStyle::retranslate()
     textStyleFrameType->setItemText(0, muse::qtrc("notation/editstyle", "None", "no frame for text"));
     textStyleFrameType->setItemText(1, muse::qtrc("notation/editstyle", "Rectangle"));
     textStyleFrameType->setItemText(2, muse::qtrc("notation/editstyle", "Circle"));
+
+    updateTogglePagelistAccessibleName();
 }
 
 //---------------------------------------------------------
@@ -1587,7 +1596,40 @@ EditStyle::WidgetAndView EditStyle::createQmlWidget(QWidget* parent, const QUrl&
     container->setMinimumSize(view->rootObject()->implicitWidth(), view->rootObject()->implicitHeight());
     container->setFocusPolicy(Qt::TabFocus);
 
+    if (m_qmlNavBridge) {
+        m_qmlNavBridge->attachView(container, view, resolveQmlPanelName(parent));
+    }
+
     return { container, view };
+}
+
+QString EditStyle::resolveQmlPanelName(QWidget* parent) const
+{
+    if (auto* gb = qobject_cast<QGroupBox*>(parent); gb && !gb->title().isEmpty()) {
+        return gb->title();
+    }
+
+    QWidget* w = parent;
+    while (w && w->parentWidget() != pageStack) {
+        w = w->parentWidget();
+    }
+
+    if (w) {
+        const int idx = pageStack->indexOf(w);
+        if (idx >= 0 && idx < pageList->count()) {
+            return pageList->item(idx)->text();
+        }
+    }
+
+    return muse::qtrc("notation/editstyle", "Style");
+}
+
+void EditStyle::updateTogglePagelistAccessibleName()
+{
+    const bool isVis = !pageList->isHidden();
+    buttonTogglePagelist->setAccessibleName(isVis
+                                            ? muse::qtrc("notation/editstyle", "Hide page list")
+                                            : muse::qtrc("notation/editstyle", "Show page list"));
 }
 
 QString EditStyle::currentPageCode() const
@@ -1708,6 +1750,9 @@ void EditStyle::buttonClicked(QAbstractButton* b)
 
 void EditStyle::accept()
 {
+    if (m_qmlNavBridge) {
+        m_qmlNavBridge->deactivate();
+    }
     projectSession()->currentNotation()->undoStack()->commitChanges();
     projectSession()->currentNotation()->style()->styleChanged().notify();
 
@@ -1720,6 +1765,9 @@ void EditStyle::accept()
 
 void EditStyle::reject()
 {
+    if (m_qmlNavBridge) {
+        m_qmlNavBridge->deactivate();
+    }
     projectSession()->currentNotation()->undoStack()->rollbackChanges();
     projectSession()->currentNotation()->style()->styleChanged().notify();
 
@@ -1750,6 +1798,7 @@ void EditStyle::on_buttonTogglePagelist_clicked()
 
     pageList->setVisible(isVis);
     WidgetUtils::setWidgetIcon(buttonTogglePagelist, isVis ? IconCode::Code::ARROW_RIGHT : IconCode::Code::ARROW_LEFT);
+    updateTogglePagelistAccessibleName();
 }
 
 //---------------------------------------------------------
@@ -1784,6 +1833,9 @@ void EditStyle::on_resetStylesButton_clicked()
 
 void EditStyle::on_pageRowSelectionChanged()
 {
+    if (m_qmlNavBridge) {
+        m_qmlNavBridge->deactivate();
+    }
     IF_ASSERT_FAILED(projectSession()->currentNotation()) {
         return;
     }
